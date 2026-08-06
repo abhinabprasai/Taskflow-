@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # TaskFlow — design case study site
 
 A dependency-free static site. No build step, no npm install.
@@ -58,3 +59,7 @@ Connector geometry is computed from the rendered node boxes, so nothing needs me
 - `prefers-reduced-motion` is respected: no camera easing, no reveals, no ticking clock.
 - Verified at 375px with no horizontal overflow. On touch, a finger scrolls the page and sideways drag
   pans the board; full screen takes both axes.
+=======
+# Taskflow-
+Experimenting with AI D&amp;D
+>>>>>>> b26e8673c95796868bca0a8c40fa19e465ddb28a
