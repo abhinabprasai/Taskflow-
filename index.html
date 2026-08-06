@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow — nobody is "the approver" · design case study</title>
+<meta name="description" content="A design case study for TaskFlow, a B2B internal request and approval platform: why approvers lack context, why turnaround varies, and the routing model that fixes both.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/screens.css">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0E13'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23E8A33D'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<a class="skip" href="#discover">Skip to the work</a>
+
+<!-- ══ rail ══════════════════════════════════════════════ -->
+<nav class="rail" aria-label="Case study phases">
+  <div class="rail__mark">
+    <span class="rail__dot" aria-hidden="true"></span>
+    TaskFlow
+  </div>
+  <ol class="rail__list">
+    <li><a href="#approach" data-rail><span class="rail__n">00</span><span class="rail__t">Approach</span></a></li>
+    <li><a href="#discover" data-rail><span class="rail__n">01</span><span class="rail__t">Discover</span></a></li>
+    <li><a href="#define"   data-rail><span class="rail__n">02</span><span class="rail__t">Define</span></a></li>
+    <li><a href="#develop"  data-rail><span class="rail__n">03</span><span class="rail__t">Develop</span></a></li>
+    <li><a href="#deliver"  data-rail><span class="rail__n">04</span><span class="rail__t">Deliver</span></a></li>
+    <li><a href="#close"    data-rail><span class="rail__n">05</span><span class="rail__t">Close</span></a></li>
+  </ol>
+  <div class="rail__foot">
+    <span class="rail__pct" id="railPct">0%</span>
+    <span class="rail__bar"><i id="railBar"></i></span>
+  </div>
+</nav>
+
+<main>
+
+<!-- ══ hero ══════════════════════════════════════════════ -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">Design case study · internal requests &amp; approvals</p>
+
+    <h1 class="hero__h">Nobody is<br><span class="hero__quote">“the approver”.</span></h1>
+
+    <div class="hero__grid">
+      <div class="hero__lede">
+        <p>TaskFlow's brief names three problems: approvers decide without context, turnaround
+           swings wildly by request type, and requesters can't tell who's holding their request.</p>
+        <p>They read as three. They're one — a system that treats unequal requests equally, reviewed
+           by a role that doesn't exist. A time-off request and a $2,000 laptop go through the same
+           form to the same generic “Approver”, who is really four different people with four
+           different jobs, four levels of context, and four kinds of bandwidth.</p>
+        <p class="hero__kick">Everything below follows from splitting that role and routing by risk
+           rather than by category.</p>
+      </div>
+
+      <!-- the thesis object: one request, before and after -->
+      <figure class="thesis" id="thesis">
+        <figcaption class="thesis__bar">
+          <span class="thesis__label">One request, two systems</span>
+          <div class="thesis__toggle" role="tablist" aria-label="Compare the request before and after">
+            <button role="tab" aria-selected="true"  data-state="before">Today</button>
+            <button role="tab" aria-selected="false" data-state="after">Proposed</button>
+          </div>
+        </figcaption>
+
+        <div class="thesis__stage">
+          <!-- BEFORE -->
+          <article class="rq rq--before is-on" data-face="before" aria-hidden="false">
+            <div class="rq__top">
+              <span class="pill pill--pending">Pending</span>
+              <span class="rq__id">REQ-4471</span>
+            </div>
+            <h3 class="rq__title">Ergonomic chair — home setup</h3>
+            <dl class="rq__rows">
+              <div><dt>Waiting on</dt><dd class="rq__unknown">Not shown</dd></div>
+              <div><dt>Decision by</dt><dd class="rq__unknown">No estimate</dd></div>
+              <div><dt>Context attached</dt><dd class="rq__unknown">Free-text note</dd></div>
+            </dl>
+            <p class="rq__clock"><span class="rq__tick" aria-hidden="true"></span>
+              In queue <time id="clockBefore">2d 14h 22m</time></p>
+            <p class="rq__foot rq__foot--bad">Approved on a guess, reversed by Finance six days later.</p>
+          </article>
+
+          <!-- AFTER -->
+          <article class="rq rq--after" data-face="after" aria-hidden="true">
+            <div class="rq__top">
+              <span class="pill pill--tier">Tier 1 · standard</span>
+              <span class="rq__id">REQ-4471</span>
+            </div>
+            <h3 class="rq__title">Ergonomic chair — home setup</h3>
+            <dl class="rq__rows">
+              <div><dt>Waiting on</dt><dd><span class="who"><i>PD</i>Priya Devkota</span><small>Facilities · covering for A. Rai</small></dd></div>
+              <div><dt>Decision by</dt><dd>Thu 4 PM <small>median for this tier: 6h</small></dd></div>
+              <div><dt>Context attached</dt><dd>Budget line, policy §4.2, prior chair claim <small>complete</small></dd></div>
+            </dl>
+            <p class="rq__clock rq__clock--ok"><span class="rq__tick" aria-hidden="true"></span>
+              In queue <time>3h 06m</time></p>
+            <p class="rq__foot rq__foot--good">Approved with a recorded reason. Nothing to reverse.</p>
+          </article>
+        </div>
+      </figure>
+    </div>
+
+    <dl class="meta">
+      <div><dt>Brief</dt><dd>Interview take-home, fictional product</dd></div>
+      <div><dt>Role</dt><dd>Sole designer — research through prototype</dd></div>
+      <div><dt>Method</dt><dd>Double Diamond × Design Thinking</dd></div>
+      <div><dt>Output</dt><dd>4 boards, 9 diagrams, a 4-screen prototype</dd></div>
+    </dl>
+  </div>
+</header>
+
+<!-- ══ 00 approach ═══════════════════════════════════════ -->
+<section class="phase phase--flat" id="approach">
+  <div class="wrap">
+    <div class="phase__head">
+      <p class="eyebrow"><span class="eyebrow__n">00</span> Approach</p>
+      <h2>Two diamonds, four stages, one rule: no decision without a reason attached.</h2>
+    </div>
+
+    <div class="cols">
+      <div class="prose">
+        <p>The macro shape is the Double Diamond — Discover, Define, Develop, Deliver. Design Thinking
+          does the work inside each half: empathise and synthesise in the first diamond, ideate and
+          prototype in the second.</p>
+        <p>Because TaskFlow is fictional, there are no users to interview. Rather than invent research
+          findings, I did two things: wrote the primary-research agenda I <em>would</em> run, and
+          grounded every assumption in how real approval products describe the same failure modes.
+          Assumptions are logged as assumptions, with sources, so a stakeholder can challenge any one
+          of them without pulling the whole case study apart.</p>
+      </div>
+      <aside class="side">
+        <h3 class="side__h">The one structural decision</h3>
+        <p>“Approver” is split by request type — direct manager, finance/budget owner, IT&nbsp;/&nbsp;security
+          owner, facilities. Modelled downstream as two archetypes, not four personas, because finance,
+          IT and facilities share one shape: domain specialist, high volume, risk-tiered judgment.</p>
+        <p class="side__note">Confirmed with the stakeholder before building anything on top of it.</p>
+      </aside>
+    </div>
+
+    <div class="dd" aria-label="Double Diamond process diagram with four stages">
+      <div class="dd__track" id="ddTrack"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 01 discover ═══════════════════════════════════════ -->
+<section class="phase" id="discover" data-tone="pending">
+  <div class="wrap">
+    <div class="phase__head">
+      <p class="eyebrow"><span class="eyebrow__n">01</span> Discover · Empathize</p>
+      <h2>Three complaints, one causal chain.</h2>
+      <p class="lede">Before proposing anything I pulled the brief apart into what it states, what it
+        implies, and what it quietly assumes — then checked whether the category has seen this before.</p>
+    </div>
+
+    <div class="cols">
+      <div class="prose">
+        <h3>Reading between the lines</h3>
+        <p>Three phrases in the brief carry more than they say. <strong>“Reversed decisions”</strong>
+          means the cost of a bad call lands <em>after</em> approval — that's rework, not slowness.
+          <strong>“Turnaround varies a lot by type”</strong> means request types aren't equal in risk,
+          complexity or approver bandwidth. <strong>“Unclear who is reviewing”</strong> means either the
+          system knows and the UI hides it, or routing is unstable — a delegate picked it up and nobody
+          told the requester.</p>
+        <p>Put together they aren't three bugs. Missing context forces the approver to either chase the
+          requester (slow) or guess (reversed). Both outcomes land on a requester who can't tell who to
+          follow up with, because the “who” may have changed mid-flight.</p>
+
+        <h3>Grounding the assumptions</h3>
+        <p>With no users to interview, I read how the category describes this same failure. Missing
+          context is named as the near-universal root cause; “who owns this / where is it stuck” is
+          named <em>separately</em> as its own failure mode; and effective systems tie scrutiny to
+          risk or value tiers rather than to category. For software access specifically, the
+          recommended pattern is to auto-clear policy-matching low-risk requests and reserve human
+          review for exceptions.</p>
+        <p>That last one reframes Problem B. Turnaround <em>should</em> vary by request type. Variation
+          is only a defect when it's accidental — when a $10 desk lamp waits as long as a $2,000 laptop
+          because both went through the same one-size path.</p>
+      </div>
+
+      <aside class="side">
+        <h3 class="side__h">What I'd ask real users</h3>
+        <ol class="qs">
+          <li>What does “context” consist of, per request type?</li>
+          <li>Does approval fork by type, or is it always the direct manager?</li>
+          <li>Is it ever multi-step above a threshold?</li>
+          <li>What does “reversed” mean operationally — appeal, resubmission, override?</li>
+          <li>Does a delegate ever take over without telling the requester?</li>
+          <li>Do approvers batch at a set time, or work interrupt-driven?</li>
+        </ol>
+        <p class="side__note">Unanswerable here. Logged as the research agenda and carried as explicit
+          assumptions instead of silent ones.</p>
+      </aside>
+    </div>
+  </div>
+
+  <figure class="board" data-board="discover">
+    <figcaption class="board__bar">
+      <span class="board__title"><span class="board__dot"></span>Discover board</span>
+      <div class="board__chips" role="group" aria-label="Jump to an artifact"></div>
+      <div class="board__tools">
+        <button class="btn-i" data-act="out" title="Zoom out" aria-label="Zoom out">–</button>
+        <button class="btn-i btn-i--pct" data-act="pct" title="Reset zoom">100%</button>
+        <button class="btn-i" data-act="in" title="Zoom in" aria-label="Zoom in">+</button>
+        <button class="btn-i" data-act="fit" title="Fit board">Fit</button>
+        <button class="btn-i" data-act="full" title="Full screen" aria-label="Full screen">⤢</button>
+      </div>
+    </figcaption>
+    <div class="board__viewport" tabindex="0" role="application" aria-label="Discover board — drag to pan, scroll to zoom">
+      <div class="board__world"><svg class="board__links" aria-hidden="true"></svg></div>
+    </div>
+    <p class="board__hint">Drag to pan · scroll inside the board · ⌘/Ctrl + scroll to zoom · chips fly to an artifact · ⤢ for full screen</p>
+  </figure>
+</section>
+
+<!-- ══ 02 define ═════════════════════════════════════════ -->
+<section class="phase" id="define" data-tone="route">
+  <div class="wrap">
+    <div class="phase__head">
+      <p class="eyebrow"><span class="eyebrow__n">02</span> Define · Synthesis</p>
+      <h2>Three people, four gaps, four questions worth designing against.</h2>
+      <p class="lede">Personas exist to make trade-offs decidable later. Three was enough: one requester
+        and two approver archetypes that bracket the real range.</p>
+    </div>
+
+    <div class="cols">
+      <div class="prose">
+        <h3>Why three personas, not five</h3>
+        <p>Finance, IT and facilities approvers behave almost identically in shape — domain specialist,
+          high-volume queue, risk-tiered judgment. Only the domain changes. Four persona cards would
+          have been three copies of one card. So: <strong>Maya</strong> (requester),
+          <strong>Anish</strong> (generalist people-manager who approves between meetings, on his phone),
+          <strong>Sarita</strong> (specialist who owns software access company-wide).</p>
+        <p>The two approvers want opposite things from the same screen. Anish needs the system to
+          <em>hand him</em> context he doesn't have. Sarita needs it to <em>stop asking her</em> about
+          things that should clear themselves. A single generic approver queue can't serve both, which
+          is the real reason the split matters.</p>
+
+        <h3>From observations to principles</h3>
+        <p>Clustering pains from the personas and the category research produced four themes. Each
+          became a How-Might-We, and those four are the rubric — every flow and screen decision below
+          gets checked against them.</p>
+        <ul class="hmw">
+          <li><span>01</span> Give approvers context calibrated to what they're actually reviewing.</li>
+          <li><span>02</span> Make status, owner and ETA visible at every step.</li>
+          <li><span>03</span> Route and treat requests by actual risk, not category alone.</li>
+          <li><span>04</span> Make decisions defensible, so fewer need reversing.</li>
+        </ul>
+      </div>
+
+      <aside class="side">
+        <h3 class="side__h">The quotes that set the direction</h3>
+        <blockquote class="q q--maya">“I just want to know if I should already be planning around a
+          yes or not.”<cite>Maya · requester</cite></blockquote>
+        <blockquote class="q q--anish">“I don't want to become the villain because I approved something
+          I didn't have the full picture on.”<cite>Anish · generalist approver</cite></blockquote>
+        <blockquote class="q q--sarita">“Most of what lands in my queue could approve itself if the form
+          just asked the right questions up front.”<cite>Sarita · specialist approver</cite></blockquote>
+      </aside>
+    </div>
+  </div>
+
+  <figure class="board" data-board="define">
+    <figcaption class="board__bar">
+      <span class="board__title"><span class="board__dot"></span>Define board</span>
+      <div class="board__chips" role="group" aria-label="Jump to an artifact"></div>
+      <div class="board__tools">
+        <button class="btn-i" data-act="out" aria-label="Zoom out">–</button>
+        <button class="btn-i btn-i--pct" data-act="pct">100%</button>
+        <button class="btn-i" data-act="in" aria-label="Zoom in">+</button>
+        <button class="btn-i" data-act="fit">Fit</button>
+        <button class="btn-i" data-act="full" aria-label="Full screen">⤢</button>
+      </div>
+    </figcaption>
+    <div class="board__viewport" tabindex="0" role="application" aria-label="Define board — drag to pan, scroll to zoom">
+      <div class="board__world"><svg class="board__links" aria-hidden="true"></svg></div>
+    </div>
+    <p class="board__hint">Drag to pan · scroll inside the board · ⌘/Ctrl + scroll to zoom · chips fly to an artifact · ⤢ for full screen</p>
+  </figure>
+</section>
+
+<!-- ══ 03 develop ════════════════════════════════════════ -->
+<section class="phase" id="develop" data-tone="route">
+  <div class="wrap">
+    <div class="phase__head">
+      <p class="eyebrow"><span class="eyebrow__n">03</span> Develop · Ideate</p>
+      <h2>Ask better questions at intake, and most of the queue disappears.</h2>
+      <p class="lede">The structure work: a to-be flow, the routing model underneath it, a sitemap, and
+        the data model that has to exist for any of it to be true.</p>
+    </div>
+
+    <div class="cols">
+      <div class="prose">
+        <h3>The move: shift the work left</h3>
+        <p>Every downstream symptom starts at a form that asks the same six fields no matter what
+          you're asking for. So intake becomes <strong>adaptive</strong>: choosing a request type loads
+          the question set that constitutes “context” for <em>that</em> type — amount and budget line
+          for expense, data sensitivity and seat count for software access, dates and team coverage for
+          time-off, delivery location for supplies.</p>
+        <p>Those answers do double duty. They're the context pack the approver opens with, and they're
+          the inputs that classify the request into a risk tier. The requester isn't filling in a longer
+          form for the system's benefit — they see, live, where their answers are sending the request
+          and how long that path usually takes.</p>
+
+        <h3>Three tiers, not four categories</h3>
+        <p><strong>Tier 0 — auto-clear.</strong> Policy-matched and low-risk: a standard software seat
+          already approved for the role, a supply request under the department's standing limit. Cleared
+          instantly, logged, visible to the owner, reversible for 24 hours. This is Sarita's queue
+          shrinking.</p>
+        <p><strong>Tier 1 — single approver.</strong> One named owner, full context pack, target
+          response time drawn from that tier's own history rather than a blanket SLA.</p>
+        <p><strong>Tier 2 — chain.</strong> Above a threshold or outside policy: manager, then the
+          domain owner. Steps are visible to the requester as a chain, so “pending” is never a
+          black box — it's step 2 of 3, with the current holder named.</p>
+
+        <h3>The two structural fixes</h3>
+        <p><strong>“Need more info” becomes a real decision.</strong> Today an approver's only outs are
+          approve, reject, or leave it. Adding a first-class <em>request info</em> outcome returns the
+          ball to the requester, pauses the approver's clock but not the requester-visible total, and
+          keeps the exchange on the request instead of in Slack.</p>
+        <p><strong>Rationale is captured at the moment of decision.</strong> A reason is required to
+          reject or to approve an exception. That trail is what makes a decision defensible — and a
+          reversal, when it happens, becomes a documented challenge against a stated reason instead of
+          a silent overwrite that makes Anish look unreliable.</p>
+      </div>
+
+      <aside class="side">
+        <h3 class="side__h">Checked against the principles</h3>
+        <ul class="check">
+          <li><b>01 Context</b> Adaptive intake + context pack assembled per type</li>
+          <li><b>02 Visibility</b> Named owner, delegate shown, ETA from real medians, chain step count</li>
+          <li><b>03 Routing</b> Risk tier from answers, not from category</li>
+          <li><b>04 Trust</b> Required rationale, audit trail, reversal as a challenge</li>
+        </ul>
+        <h3 class="side__h">What I deliberately did not do</h3>
+        <p>No chat thread on the request. It looks helpful and it moves the context back out of
+          structured fields into prose nobody can route on. Comments exist, but they can't be the
+          place a required field lives.</p>
+      </aside>
+    </div>
+  </div>
+
+  <figure class="board" data-board="develop">
+    <figcaption class="board__bar">
+      <span class="board__title"><span class="board__dot"></span>Develop board</span>
+      <div class="board__chips" role="group" aria-label="Jump to an artifact"></div>
+      <div class="board__tools">
+        <button class="btn-i" data-act="out" aria-label="Zoom out">–</button>
+        <button class="btn-i btn-i--pct" data-act="pct">100%</button>
+        <button class="btn-i" data-act="in" aria-label="Zoom in">+</button>
+        <button class="btn-i" data-act="fit">Fit</button>
+        <button class="btn-i" data-act="full" aria-label="Full screen">⤢</button>
+      </div>
+    </figcaption>
+    <div class="board__viewport" tabindex="0" role="application" aria-label="Develop board — drag to pan, scroll to zoom">
+      <div class="board__world"><svg class="board__links" aria-hidden="true"></svg></div>
+    </div>
+    <p class="board__hint">Drag to pan · scroll inside the board · ⌘/Ctrl + scroll to zoom · chips fly to an artifact · ⤢ for full screen</p>
+  </figure>
+</section>
+
+<!-- ══ 04 deliver ════════════════════════════════════════ -->
+<section class="phase" id="deliver" data-tone="approved">
+  <div class="wrap">
+    <div class="phase__head">
+      <p class="eyebrow"><span class="eyebrow__n">04</span> Deliver · Prototype</p>
+      <h2>Four screens, one path through them.</h2>
+      <p class="lede">Enough of the product to walk the whole loop: submit with context, watch it route,
+        review it with the context attached, and decide with a reason on the record.</p>
+    </div>
+
+    <div class="cols">
+      <div class="prose">
+        <h3>What the prototype proves</h3>
+        <p>The screens are deliberately plain. Nothing here rests on a visual treatment — it rests on
+          what's on screen at the moment a decision gets made. Each screen exists to test one claim:</p>
+        <ul class="claims">
+          <li><b>New request</b> — a requester will answer more questions if they can see what the
+            answers buy them: the route, the reviewer, the likely time.</li>
+          <li><b>Request status</b> — “pending” stops being a black box when it names a person, a step,
+            and a date.</li>
+          <li><b>Approver queue</b> — a queue sorted by risk and clock, with auto-cleared items visible
+            but out of the way, is a different job than a chronological inbox.</li>
+          <li><b>Review</b> — decisions get faster <em>and</em> safer when the context arrives with the
+            request, and the reason is captured while it's still in the approver's head.</li>
+        </ul>
+        <p class="protoCta"><a class="btn" href="prototype/" target="_blank" rel="noopener">Open the prototype</a>
+          <span class="protoCta__note">4 screens · click through · no sign-in</span></p>
+      </div>
+
+      <aside class="side">
+        <h3 class="side__h">Heuristic self-review</h3>
+        <ul class="check">
+          <li><b>Visibility of status</b> Owner, step and ETA on every request view</li>
+          <li><b>Match to the real world</b> “Waiting on Priya”, not “state: PENDING_L2”</li>
+          <li><b>Error prevention</b> Intake blocks the missing field instead of the approver chasing it</li>
+          <li><b>Recognition over recall</b> Context pack sits beside the decision, not in a linked doc</li>
+          <li><b>Flexibility</b> Tier 0 is the accelerator for experts; tiers 1–2 stay explicit</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <figure class="board" data-board="deliver">
+    <figcaption class="board__bar">
+      <span class="board__title"><span class="board__dot"></span>Deliver board</span>
+      <div class="board__chips" role="group" aria-label="Jump to an artifact"></div>
+      <div class="board__tools">
+        <button class="btn-i" data-act="out" aria-label="Zoom out">–</button>
+        <button class="btn-i btn-i--pct" data-act="pct">100%</button>
+        <button class="btn-i" data-act="in" aria-label="Zoom in">+</button>
+        <button class="btn-i" data-act="fit">Fit</button>
+        <button class="btn-i" data-act="full" aria-label="Full screen">⤢</button>
+      </div>
+    </figcaption>
+    <div class="board__viewport" tabindex="0" role="application" aria-label="Deliver board — drag to pan, scroll to zoom">
+      <div class="board__world"><svg class="board__links" aria-hidden="true"></svg></div>
+    </div>
+    <p class="board__hint">Drag to pan · scroll inside the board · ⌘/Ctrl + scroll to zoom · chips fly to an artifact · ⤢ for full screen</p>
+  </figure>
+</section>
+
+<!-- ══ 05 close ══════════════════════════════════════════ -->
+<section class="phase phase--flat" id="close">
+  <div class="wrap">
+    <div class="phase__head">
+      <p class="eyebrow"><span class="eyebrow__n">05</span> Close</p>
+      <h2>How I'd know this worked, and what I'd test before building it.</h2>
+    </div>
+
+    <div class="cols">
+      <div class="prose">
+        <h3>Success metrics</h3>
+        <p>The brief's three complaints each have a measurable counterpart. I'd instrument the current
+          system first, so “faster” and “better” have a baseline to move against.</p>
+        <ul class="metrics">
+          <li><b>Reversal rate</b><span>decisions overturned after approval, per 100 approvals</span></li>
+          <li><b>Time to first decision, by tier</b><span>the point is that tiers separate, not that one number drops</span></li>
+          <li><b>Info-request rate</b><span>should spike, then fall as adaptive intake learns the right questions</span></li>
+          <li><b>Tier 0 share</b><span>proportion of volume that never reaches a human</span></li>
+          <li><b>“Who has it?” support pings</b><span>the cheapest proxy for the visibility gap</span></li>
+        </ul>
+
+        <h3>What I'd validate first</h3>
+        <p>The riskiest assumption is that requesters will answer a longer, type-specific form. I'd test
+          intake alone — five requesters, one task each, measuring completion and drop-off against the
+          current generic form, before writing a line of routing logic.</p>
+        <p>The second is the auto-clear tier. It only works if the policy that defines “low risk” is
+          real and maintained. If a company can't articulate its own standing limits, Tier 0 becomes an
+          unowned liability and the honest answer is to ship tiers 1 and 2 first.</p>
+
+        <h3>What I'd do with more time</h3>
+        <p>Admin-side rule builder (someone has to own “why does this route this way”), the delegation
+          and out-of-office model in detail, mobile approve-from-notification — Anish reviews on his
+          phone between meetings and that's where the turnaround actually gets won — and an accessibility
+          pass on the queue's risk indicators so tier never rests on colour alone.</p>
+      </div>
+
+      <aside class="side">
+        <h3 class="side__h">Process log</h3>
+        <p>Every phase above was written down as it happened, including the assumptions and the things
+          I chose not to do. The full log, the research citations, and the record of AI prompts and what
+          they produced ship alongside this page.</p>
+        <ul class="files">
+          <li><span>00</span> Brief, scope &amp; methodology</li>
+          <li><span>01</span> Discover — research, actor map, assumptions</li>
+          <li><span>02</span> Empathize — personas, empathy map, affinity map</li>
+          <li><span>03</span> AI usage log — prompts &amp; outputs</li>
+          <li><span>04</span> Develop — flow, risk tiers, sitemap, ERD</li>
+          <li><span>05</span> Deliver — screens, self-review, metrics</li>
+          <li><span>06</span> Final write-up — what, why, how</li>
+        </ul>
+        <p class="side__note">Time spent is recorded separately — this page doesn't invent a number.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot__l">TaskFlow is a fictional product. The reasoning isn't.</p>
+    <p class="foot__r"><a href="#top">Back to top</a></p>
+  </div>
+</footer>
+
+<script src="assets/board.js"></script>
+<script src="assets/screens.js"></script>
+<script src="assets/artifacts-discover.js"></script>
+<script src="assets/artifacts-define.js"></script>
+<script src="assets/artifacts-develop.js"></script>
+<script src="assets/artifacts-deliver.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

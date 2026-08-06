@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow prototype — submit, route, review, decide</title>
+<meta name="description" content="A four-screen click-through of the proposed TaskFlow request and approval flow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/screens.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0E13'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%234A55D4'/%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:#0B0E13;color:#E9ECF2;
+    font-family:'Inter',system-ui,sans-serif;
+    display:flex;flex-direction:column;min-height:100vh
+  }
+  .pbar{
+    display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid #232B38;
+    background:#0F131A;flex-wrap:wrap;position:sticky;top:0;z-index:5
+  }
+  .pbar__b{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:#6B7488;text-decoration:none}
+  .pbar__b:hover{color:#E9ECF2}
+  .psteps{display:flex;gap:6px;flex-wrap:wrap}
+  .pstep{
+    border:1px solid #2E3747;background:transparent;border-radius:99px;padding:6px 13px;
+    font:inherit;font-size:12.5px;font-weight:500;color:#A3ACBE;cursor:pointer;display:flex;gap:8px;align-items:center
+  }
+  .pstep:hover{border-color:#6B7488;color:#E9ECF2}
+  .pstep.on{background:#E9ECF2;border-color:#E9ECF2;color:#0B0E13}
+  .pstep i{font-family:'IBM Plex Mono',monospace;font-style:normal;font-size:10.5px;opacity:.65}
+  .prole{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:#6B7488;display:flex;align-items:center;gap:8px
+  }
+  .prole b{color:#E9ECF2;font-weight:500}
+  .prole i{width:7px;height:7px;border-radius:50%;background:#E8A33D;display:block}
+  .prole.is-app i{background:#39C08D}
+  .preset{border:1px solid #2E3747;background:none;color:#A3ACBE;border-radius:7px;padding:6px 11px;
+    font:inherit;font-size:12px;cursor:pointer}
+  .preset:hover{color:#E9ECF2;border-color:#6B7488}
+
+  .pstage{
+    flex:1;display:flex;justify-content:center;align-items:flex-start;padding:28px 20px;overflow:auto;
+    background:
+      radial-gradient(900px 500px at 50% 0%, rgba(74,85,212,.10), transparent 65%),
+      #0B0E13
+  }
+  .pstage__in{transform-origin:0 0;flex:none}
+
+  .phint{
+    border-top:1px solid #232B38;background:#0F131A;padding:13px 22px;
+    display:flex;gap:14px;align-items:flex-start
+  }
+  .phint b{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:#E8A33D;padding-top:2px;white-space:nowrap
+  }
+  .phint p{margin:0;font-size:13px;line-height:1.5;color:#A3ACBE;max-width:92ch}
+  .phint p em{color:#E9ECF2;font-style:normal;font-weight:500}
+  @media(prefers-reduced-motion:reduce){.pstage__in{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="pbar">
+  <a class="pbar__b" href="../">← Case study</a>
+  <div class="psteps" id="psteps"></div>
+  <div class="prole" id="prole"><i></i><b>Maya</b> · requester</div>
+  <button class="preset" id="preset">Start over</button>
+</header>
+
+<main class="pstage"><div class="pstage__in" id="stage"></div></main>
+
+<footer class="phint"><b>What to notice</b><p id="phint"></p></footer>
+
+<script src="../assets/screens.js"></script>
+<script src="proto.js"></script>
+</body>
+</html>
