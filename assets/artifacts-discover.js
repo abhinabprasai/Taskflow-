@@ -1,191 +1,322 @@
-/* Discover board — brief deconstruction, causal chain, actor map,
-   research agenda, comparable-domain research, assumptions log. */
+/* Discover board — the brief pulled apart, the causal chain, the
+   actor map, the research plan and interview script, the cited
+   platform research, and the assumptions that are load bearing. */
 (function (w) {
   var F = w.TFB;
-
-  var nodes = [];
+  var nodes = [], links = [];
   function add(o) { nodes.push(o); return o; }
+  function link(from, to, o) { var l = o || {}; l.from = from; l.to = to; links.push(l); }
 
   /* ── band 1 · the brief, pulled apart ───────────────────── */
   add({
-    id: 'brief', x: 0, y: 0, w: 440, chip: 'The brief',
+    id: 'brief', x: 0, y: 0, w: 460, chip: 'The brief',
     cap: 'Source material',
-    fit: { x: -30, y: -40, w: 1080, h: 760 },
+    fit: { x: -30, y: -50, w: 1120, h: 800 },
     html: F.frame('The problem, verbatim', 'given',
-      '<p style="margin:0 0 12px;font-size:13px;line-height:1.55;color:#2A3341;font-style:italic">' +
-      '“Approvers are missing context when reviewing requests — they often approve or reject without ' +
+      '<p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#2A3341;font-style:italic">' +
+      '“Approvers are missing context when reviewing requests. They often approve or reject without ' +
       'understanding the full picture, leading to reversed decisions and requester frustration. The team ' +
       'has also noticed that approval turnaround time varies a lot depending on the kind of request being ' +
-      'submitted, and requesters have complained that it\'s sometimes unclear who is reviewing their request.”</p>' +
+      'submitted, and requesters have complained that it is sometimes unclear who is reviewing their request.”</p>' +
       '<div style="border-top:1px solid #DCE3EC;padding-top:12px">' +
       F.list([
-        { k: 'A', v: '<b>Context</b> — decisions made without the full picture, then reversed.' },
-        { k: 'B', v: '<b>Turnaround</b> — varies a lot by kind of request.' },
-        { k: 'C', v: '<b>Ownership</b> — requesters can\'t tell who is reviewing.' }
+        { k: 'A', v: '<b>Context.</b> Decisions made without the full picture, then reversed.' },
+        { k: 'B', v: '<b>Turnaround.</b> Varies a lot by kind of request.' },
+        { k: 'C', v: '<b>Ownership.</b> Requesters cannot tell who is reviewing.' }
       ]) + '</div>' +
-      '<p style="margin:12px 0 0;font-size:11.5px;color:#5A6577">Two roles named: Requester, Approver. ' +
-      'Four request types named: expense, software access, time-off, office supplies.</p>')
+      '<p style="margin:12px 0 0;font-size:11.5px;color:#5A6577">Two roles named. Four request types named: ' +
+      'expense, software access, time off, office supplies.</p>')
   });
 
-  add({ id: 'lblStated', x: 500, y: -34, w: 230, cap: 'Stated' });
+  add({ id: 'lblStated', x: 520, y: -36, w: 240, cap: 'What it says' });
   [
-    ['Two roles', 'Requester and Approver — the brief\'s own model of who is involved.'],
-    ['Four request types', 'Expense, software access, time-off, office supplies. Very different objects.'],
+    ['Two roles', 'Requester and Approver. That is the brief\'s own model of who is involved.'],
+    ['Four request types', 'Expense, access, time off, supplies. Four genuinely different objects.'],
     ['Decisions get reversed', 'Something surfaces after approval that should have surfaced before it.'],
-    ['Turnaround varies', 'By kind of request — explicitly called out as a symptom.'],
-    ['Reviewer is invisible', 'Requesters have complained they can\'t tell who has it.']
+    ['Turnaround varies', 'By kind of request. Named as a symptom, not as a design.'],
+    ['The reviewer is invisible', 'People have complained they cannot tell who has it.']
   ].forEach(function (s, i) {
-    add({ id: 'st' + i, x: 500, y: i * 132, w: 230, rot: i % 2 ? -.5 : .6, html: F.note('grey', s[0], s[1]) });
+    add({ id: 'st' + i, x: 520, y: i * 134, w: 240, rot: i % 2 ? -.5 : .6, html: F.note('grey', s[0], s[1]) });
   });
 
-  add({ id: 'lblImplied', x: 780, y: -34, w: 250, cap: 'Implied' });
+  add({ id: 'lblImplied', x: 810, y: -36, w: 260, cap: 'What it implies' });
   [
-    ['Cost lands late', 'A reversal means the price of a bad call is paid <b>after</b> approval. That is rework, not delay.'],
-    ['Types aren\'t equal', 'Risk, complexity and required expertise differ per type — so equal treatment is the flaw.'],
-    ['Routing may be unstable', 'A delegate can pick a request up. If nobody tells the requester, “who has it” has no stable answer.'],
-    ['One form, one step', 'A single generic form feeding a single generic approval step would produce all three symptoms.']
+    ['The cost lands late', 'A reversal means the price of a bad call is paid <b>after</b> approval. That is rework, not delay.'],
+    ['The types are not equal', 'Risk, expertise and bandwidth differ per type, so treating them equally is the flaw.'],
+    ['Routing is unstable', 'Somebody can pick a request up. If nobody says so, "who has it" has no stable answer.'],
+    ['One form, one decision point', 'A single generic form feeding a single generic step would produce all three symptoms.'],
+    ['There is no way out', 'Nothing in the brief describes what an approver does with a request that is not theirs.']
   ].forEach(function (s, i) {
-    add({ id: 'im' + i, x: 780, y: i * 168, w: 250, rot: i % 2 ? .7 : -.6, html: F.note('amber', s[0], s[1]) });
+    add({ id: 'im' + i, x: 810, y: i * 160, w: 260, rot: i % 2 ? .7 : -.6, html: F.note('amber', s[0], s[1]) });
   });
+
+  link('brief', 'st2', { tone: 'soft', dash: true, arrow: false });
+  link('st2', 'im0', { label: 'implies', tone: 'soft' });
+  link('st3', 'im1', { label: 'implies', tone: 'soft' });
+  link('st4', 'im2', { label: 'implies', tone: 'soft' });
 
   /* ── band 2 · causal chain ──────────────────────────────── */
   add({
-    id: 'k0', x: 1180, y: 250, w: 210, chip: 'Causal chain',
-    cap: 'The three symptoms share one cause',
-    fit: { x: 1150, y: 170, w: 1180, h: 560 },
-    html: F.node('start', 'Context is missing at intake', 'root')
+    id: 'k0', x: 1230, y: 300, w: 220, chip: 'Causal chain',
+    cap: 'Three symptoms, one cause',
+    fit: { x: 1200, y: 100, w: 1300, h: 700 },
+    html: F.node('start', 'Context is missing at intake', 'the root')
   });
-  add({ id: 'k1', x: 1490, y: 90, w: 200, html: F.node('', 'Approver chases the requester', 'path 1') });
-  add({ id: 'k2', x: 1490, y: 430, w: 200, html: F.node('', 'Approver decides on a guess', 'path 2') });
-  add({ id: 'k3', x: 1790, y: 90, w: 200, html: F.node('dec', 'Turnaround stretches', 'symptom b') });
-  add({ id: 'k4', x: 1790, y: 430, w: 200, html: F.node('stop', 'Decision gets reversed', 'symptom a') });
+  add({ id: 'k1', x: 1550, y: 130, w: 210, html: F.node('', 'She chases the requester', 'path one') });
+  add({ id: 'k2', x: 1550, y: 300, w: 210, html: F.node('', 'She decides on a guess', 'path two') });
+  add({ id: 'k3', x: 1550, y: 470, w: 210, html: F.node('', 'It is not hers to decide', 'path three') });
+  add({ id: 'k4', x: 1860, y: 130, w: 210, html: F.node('dec', 'Turnaround stretches', 'symptom B') });
+  add({ id: 'k5', x: 1860, y: 300, w: 210, html: F.node('stop', 'The decision gets reversed', 'symptom A') });
+  add({ id: 'k6', x: 1860, y: 470, w: 210, html: F.node('stop', 'It sits, because there is no forward action', 'unnamed in the brief') });
   add({
-    id: 'k5', x: 2090, y: 250, w: 210,
-    html: F.node('stop', 'Requester can\'t tell who has it, or why it changed', 'symptom c')
+    id: 'k7', x: 2180, y: 300, w: 230,
+    html: F.node('stop', 'The requester cannot tell who has it, or why it moved', 'symptom C')
+  });
+
+  link('k0', 'k1', { fromSide: 'r', toSide: 'l', label: 'either' });
+  link('k0', 'k2', { fromSide: 'r', toSide: 'l', label: 'or' });
+  link('k0', 'k3', { fromSide: 'r', toSide: 'l', label: 'or', tone: 'accent' });
+  link('k1', 'k4', { fromSide: 'r', toSide: 'l' });
+  link('k2', 'k5', { fromSide: 'r', toSide: 'l', tone: 'accent' });
+  link('k3', 'k6', { fromSide: 'r', toSide: 'l', tone: 'accent' });
+  link('k4', 'k7', { fromSide: 'r', toSide: 'l' });
+  link('k5', 'k7', { fromSide: 'r', toSide: 'l', tone: 'accent' });
+  link('k6', 'k7', { fromSide: 'r', toSide: 'l', tone: 'accent' });
+
+  add({
+    id: 'chainNote', x: 1230, y: 560, w: 250,
+    html: F.note('violet', 'The third path',
+      'The brief never mentions it, but it is the most common one in every comparable product: the request ' +
+      'is fine, the person holding it simply cannot act on it. Nothing in the described system has an answer.')
   });
 
   /* ── band 3 · actor map ─────────────────────────────────── */
   add({
-    id: 'who', x: 0, y: 900, w: 240, chip: 'Actor map',
+    id: 'who', x: 0, y: 920, w: 250, chip: 'Actor map',
     cap: 'Who is actually involved',
-    fit: { x: -30, y: 830, w: 1420, h: 640 },
+    fit: { x: -40, y: 850, w: 1560, h: 780 },
     html: F.card('<div style="font-size:13px;font-weight:600;margin-bottom:6px">Requester</div>' +
-      '<p style="margin:0;font-size:12px;line-height:1.45;color:#5A6577">Any employee. Submits reactively, ' +
-      'as friction shows up in their real work.</p>')
+      '<p style="margin:0;font-size:12px;line-height:1.5;color:#5A6577">Any employee. Submits reactively, ' +
+      'when friction shows up in the work they were actually doing.</p>')
   });
 
   [
-    ['Expense reimbursement', 'amount, receipt, budget line'],
+    ['Expense reimbursement', 'amount, budget line, receipt'],
     ['Software access', 'tool, data tier, seat cost'],
     ['Time off', 'dates, team coverage'],
-    ['Office supplies', 'item, cost, delivery site']
+    ['Office supplies', 'item, cost, catalogue status'],
+    ['Something else', 'no owner yet']
   ].forEach(function (t, i) {
-    add({ id: 'rt' + i, x: 330, y: 900 + i * 116, w: 220, html: F.node('', t[0], t[1]) });
+    add({ id: 'rt' + i, x: 340, y: 920 + i * 106, w: 230, html: F.node(i === 4 ? 'dec' : '', t[0], t[1]) });
   });
 
   [
-    ['Finance / budget owner', 'expense, high-cost supplies'],
-    ['IT / security owner', 'software access'],
-    ['Direct manager', 'time-off, first-line'],
-    ['Facilities / office admin', 'physical supplies']
+    ['Finance and budget', 'expense, and any recurring spend'],
+    ['IT and security', 'software access, asset stock'],
+    ['Direct manager', 'time off, first line spend'],
+    ['Facilities', 'physical supplies'],
+    ['Triage', 'anything with no owner']
   ].forEach(function (t, i) {
-    add({ id: 'ar' + i, x: 700, y: 890 + i * 116, w: 230, html: F.node('sys', t[0], t[1]) });
+    add({ id: 'ar' + i, x: 720, y: 920 + i * 106, w: 240, html: F.node(i === 4 ? 'dec' : 'sys', t[0], t[1]) });
   });
 
   add({
-    id: 'sup', x: 1060, y: 862, w: 300,
-    cap: 'Also in the room',
+    id: 'sup', x: 1110, y: 880, w: 320,
+    cap: 'Everyone the brief left out',
     html: F.card(F.list([
-      { k: '↺', v: '<b>Delegate approver</b> — covers when the primary is out. Implied by “unclear who is reviewing”.' },
-      { k: '↑', v: '<b>Second-level approver</b> — kicks in above a threshold. Implied by “reversed decisions”.' },
-      { k: '⚙', v: '<b>Workflow admin</b> — owns the routing rules. Not user-facing in this brief, but someone answers for “why did it go there”.' }
+      { k: '↺', v: '<b>Stand-in.</b> Covers when the owner is away. Implied by "unclear who is reviewing".' },
+      { k: '↑', v: '<b>Escalation lead.</b> Picks it up when a target passes. Implied by "turnaround varies".' },
+      { k: '⚖', v: '<b>Adjudicator.</b> Hears a disputed decision. Implied by "reversed decisions".' },
+      { k: '📦', v: '<b>Fulfilment owner.</b> Raises the order after the yes. Invisible in the brief, and half the wait.' },
+      { k: '⚙', v: '<b>Workflow admin.</b> Owns the routing rules, and answers for why it went there.' }
     ]))
   });
 
   add({
-    id: 'split', x: 1060, y: 1210, w: 300,
-    html: F.note('violet', 'The load-bearing decision',
-      '“Approver” is four roles with four levels of default context and four kinds of bandwidth. ' +
-      'That one split explains symptom A <b>and</b> symptom B — no second root cause required.')
+    id: 'split', x: 1110, y: 1330, w: 320,
+    html: F.note('violet', 'The load bearing decision',
+      '"Approver" is four groups with four levels of default context and four kinds of bandwidth. That single ' +
+      'split explains symptom A and symptom B without needing a second root cause. Every artifact after this ' +
+      'one depends on it, which is why it was confirmed before anything was built on top.')
   });
 
-  /* ── band 4 · research ──────────────────────────────────── */
+  link('who', 'rt0', { fromSide: 'r', toSide: 'l', tone: 'soft' });
+  link('who', 'rt1', { fromSide: 'r', toSide: 'l', tone: 'soft' });
+  link('who', 'rt2', { fromSide: 'r', toSide: 'l', tone: 'soft' });
+  link('who', 'rt3', { fromSide: 'r', toSide: 'l', tone: 'soft' });
+  link('who', 'rt4', { fromSide: 'r', toSide: 'l', tone: 'soft' });
+  link('rt0', 'ar0', { fromSide: 'r', toSide: 'l' });
+  link('rt0', 'ar2', { fromSide: 'r', toSide: 'l', dash: true, label: 'under £200' });
+  link('rt1', 'ar1', { fromSide: 'r', toSide: 'l' });
+  link('rt1', 'ar0', { fromSide: 'r', toSide: 'l', dash: true, label: 'if it costs money' });
+  link('rt2', 'ar2', { fromSide: 'r', toSide: 'l' });
+  link('rt3', 'ar3', { fromSide: 'r', toSide: 'l' });
+  link('rt3', 'ar0', { fromSide: 'r', toSide: 'l', dash: true, label: 'over £500' });
+  link('rt4', 'ar4', { fromSide: 'r', toSide: 'l', tone: 'accent' });
+  link('ar1', 'sup', { fromSide: 'r', toSide: 'l', tone: 'soft', dash: true });
+
+  /* ── band 4 · research plan ─────────────────────────────── */
   add({
-    id: 'agenda', x: 0, y: 1600, w: 440, chip: 'Research agenda',
-    cap: 'What I\'d ask real users',
-    html: F.frame('Primary research I would run', 'not run — fictional users',
-      F.list([
-        { k: '01', v: 'What does “context” consist of, per request type?' },
-        { k: '02', v: 'Does approval fork by type, or is it always the direct manager?' },
-        { k: '03', v: 'Is it ever multi-step above a threshold?' },
-        { k: '04', v: 'What does “reversed” mean operationally — appeal, resubmission, override?' },
-        { k: '05', v: 'Does a delegate take over without the requester being told?' },
-        { k: '06', v: 'Do approvers batch at a set time, or work interrupt-driven?' }
-      ]) +
-      '<p style="margin:12px 0 0;font-size:11.5px;line-height:1.5;color:#5A6577;border-top:1px solid #DCE3EC;padding-top:10px">' +
-      'Unanswerable in a fictional brief. Carried forward as explicit assumptions instead of silent ones.</p>')
+    id: 'plan', x: 0, y: 1780, w: 520, chip: 'Research plan',
+    cap: 'What I would run, and why that shape',
+    html: F.frame('The study I would run before designing anything', 'not run: fictional users',
+      '<table class="ptbl"><tbody>' +
+      '<tr><td style="width:34%"><b>Method</b></td><td>Contextual interviews at the desk, not in a meeting room. ' +
+      'Approvals happen inside other work, so I want to see the tab it is buried in.</td></tr>' +
+      '<tr><td><b>Who</b></td><td>6 requesters across departments, 4 managers, 3 domain owners, 1 workflow admin. ' +
+      'Weighted toward approvers because that is where the described pain sits.</td></tr>' +
+      '<tr><td><b>Length</b></td><td>45 minutes. 10 warm up, 20 on a specific recent request, 10 on the queue itself, 5 to close.</td></tr>' +
+      '<tr><td><b>Also</b></td><td>Pull 90 days of real approval logs first. Lead time by type, handoff count, ' +
+      'rejection reasons, reversal count. Interviews explain the numbers, they do not replace them.</td></tr>' +
+      '<tr><td><b>Analysis</b></td><td>Affinity mapping across all fourteen sessions, then a service blueprint per ' +
+      'request type so the backstage steps are visible next to the frontstage ones.</td></tr>' +
+      '</tbody></table>' +
+      '<p style="margin:12px 0 0;padding-top:11px;border-top:1px solid #DCE3EC;font-size:11.5px;line-height:1.55;color:#5A6577">' +
+      '<b>The instrumentation comes first on purpose.</b> The brief says turnaround "varies a lot". Without a ' +
+      'baseline, faster and better are opinions.</p>')
   });
 
   add({
-    id: 'secondary', x: 520, y: 1600, w: 560, chip: 'Category research',
-    cap: 'Comparable-domain research',
-    html: F.frame('How the category describes this same failure', 'secondary · cited',
-      '<table class="ptbl"><thead><tr><th style="width:31%">Finding</th><th>So what</th><th style="width:22%">Source</th></tr></thead><tbody>' +
-      '<tr><td><b>Missing context is the root cause</b></td><td>Requests arrive without the purchase order, budget line or manager note the approver needs to decide.</td><td>' + F.tags(['jetadmin|blue', 'screendragon|blue']) + '</td></tr>' +
-      '<tr><td><b>Ownership is its own failure mode</b></td><td>“Who owns this / where is it stuck” is named separately from missing context — visibility is not a subset of context.</td><td>' + F.tags(['kdan|blue', 'altaflow|blue']) + '</td></tr>' +
-      '<tr><td><b>Scrutiny should follow risk</b></td><td>Effective systems tie routing and review depth to risk or value tiers, not to category.</td><td>' + F.tags(['altaflow|blue']) + '</td></tr>' +
-      '<tr><td><b>Auto-clear the routine</b></td><td>For software access: clear low-risk policy-matching requests automatically, reserve humans for exceptions.</td><td>' + F.tags(['serval|blue']) + '</td></tr>' +
-      '<tr><td><b>Instrument before redesigning</b></td><td>Measure lead time, handoffs and rejection reasons first, so “faster” has a baseline.</td><td>' + F.tags(['productive|blue']) + '</td></tr>' +
+    id: 'qs', x: 570, y: 1780, w: 660, chip: 'Research questions',
+    cap: 'Each one tied to a decision it would change',
+    html: F.frame('Questions worth asking, and what turns on the answer', 'a question that changes nothing is not a research question',
+      '<table class="ptbl"><thead><tr><th style="width:47%">Question</th><th>What I do differently depending on the answer</th></tr></thead><tbody>' +
+      '<tr><td><b>What does an approver actually go and look up before deciding?</b> Name the tab, the person, the spreadsheet.</td>' +
+      '<td>This is the contents of the context pack. If they mostly ask the requester, intake changes. If they mostly check a system, integration changes.</td></tr>' +
+      '<tr><td><b>Of your last ten decisions, how many did you make without something you wanted?</b></td>' +
+      '<td>Sets the size of the problem. Under two and this is a visibility project, not a context project.</td></tr>' +
+      '<tr><td><b>Walk me through the last request you reversed. What surfaced, and when?</b></td>' +
+      '<td>Decides whether reversal is a data timing problem, a policy problem, or an authority problem. Three very different fixes.</td></tr>' +
+      '<tr><td><b>What happens today when a request reaches you that is not yours to decide?</b></td>' +
+      '<td>If they forward it informally, formalise the path. If they reject it so it can be resubmitted, the metrics are lying about rejection rate.</td></tr>' +
+      '<tr><td><b>When you are away, what happens to your queue, and who tells the requester?</b></td>' +
+      '<td>Decides whether delegation is a settings screen or a routing model. Almost certainly the second.</td></tr>' +
+      '<tr><td><b>Which of your requests could safely skip you entirely?</b></td>' +
+      '<td>Draws the auto-clear line from the people who own the risk, rather than from a designer guessing a threshold.</td></tr>' +
+      '<tr><td><b>Do you batch approvals, or do them as they arrive?</b></td>' +
+      '<td>Batchers need a queue built for scanning and bulk action. Interrupt driven approvers need notifications that carry enough to decide from.</td></tr>' +
+      '<tr><td><b>Requester: what do you do in the gap between submitting and hearing back?</b></td>' +
+      '<td>If the answer is "ask someone", the fix is visibility. If it is "buy it anyway and claim later", the fix is speed, and the priority order flips.</td></tr>' +
+      '<tr><td><b>Requester: how much more would you fill in for a same day answer?</b></td>' +
+      '<td>The single riskiest assumption in the whole design. Everything downstream rests on this trade being acceptable.</td></tr>' +
+      '<tr><td><b>What happens between approved and actually having the thing?</b></td>' +
+      '<td>Decides whether fulfilment belongs in this product or behind an integration. Either way the requester needs to see it.</td></tr>' +
       '</tbody></table>')
   });
 
   add({
-    id: 'reframe', x: 1160, y: 1600, w: 300,
-    html: F.note('green', 'The reframe',
-      'Turnaround <b>should</b> vary by request type. Variation is only a defect when it\'s accidental — ' +
-      'when a $10 desk lamp waits as long as a $2,000 laptop because both took the same one-size path.')
+    id: 'script', x: 1280, y: 1780, w: 620, chip: 'Interview script',
+    cap: 'The 45 minutes, in order',
+    html: F.frame('Session guide', 'behaviour first, opinions last',
+      '<div style="font-size:11.5px;line-height:1.6;color:#3A4553">' +
+      '<p style="margin:0 0 6px"><b>1. Warm up, 5 min.</b> What is your role, and where do approvals sit in your week? ' +
+      'Roughly how many a week? <i>Purpose: frame and volume, and it relaxes people.</i></p>' +
+      '<p style="margin:0 0 6px"><b>2. Artefact tour, 8 min.</b> Open the thing you actually use. Show me what is in ' +
+      'there right now. Which one would you do first, and why that one? <i>Purpose: watch real triage instead of ' +
+      'asking about it.</i></p>' +
+      '<p style="margin:0 0 6px"><b>3. Critical incident, 15 min.</b> Tell me about the last request you were unsure ' +
+      'about. Take me through it from the moment it appeared. What did you do next? Where did you look? Who did you ask? ' +
+      'What did you decide in the end, and how did you feel afterwards? <i>Purpose: the whole study lives here. ' +
+      'One real story beats ten general opinions.</i></p>' +
+      '<p style="margin:0 0 6px"><b>4. The bad one, 8 min.</b> Now the last one that came back on you, or that you ' +
+      'later wished you had decided differently. What surfaced afterwards? Could you have known at the time? ' +
+      '<i>Purpose: separates missing information from missing authority.</i></p>' +
+      '<p style="margin:0 0 6px"><b>5. Exceptions, 5 min.</b> When did you last get one that was not yours? ' +
+      'What did you do? What happens when you are on leave? <i>Purpose: the third path, which the brief never mentions.</i></p>' +
+      '<p style="margin:0 0 6px"><b>6. Trade off probe, 3 min.</b> If I could give you everything you needed to decide ' +
+      'in one screen, but the requester had to answer three more questions, would you take that deal? Would they? ' +
+      '<i>Purpose: tests the core assumption out loud.</i></p>' +
+      '<p style="margin:0"><b>7. Close, 1 min.</b> What did I not ask about that matters? ' +
+      '<i>Purpose: consistently the most useful minute in the session.</i></p>' +
+      '<p style="margin:10px 0 0;padding-top:9px;border-top:1px solid #DCE3EC;color:#5A6577">' +
+      '<b>Rules for myself.</b> No leading questions. No demoing anything. If they say "it is fine", ask for the last ' +
+      'time it was not. Past behaviour only. Nothing about what they would like.</p>' +
+      '</div>')
+  });
+
+  /* ── band 5 · secondary research ────────────────────────── */
+  add({
+    id: 'secondary', x: 0, y: 2400, w: 1180, chip: 'Platform research',
+    cap: 'How the category already solves this',
+    html: F.frame('Nine products, and what each one already knows', 'secondary research, cited',
+      '<table class="ptbl"><thead><tr><th style="width:15%">Product</th><th style="width:38%">What it does</th>' +
+      '<th>What I took from it</th></tr></thead><tbody>' +
+
+      '<tr><td><b>ServiceNow</b><br>' + F.tags(['itsm|blue']) + '</td>' +
+      '<td>Delegation is set by the owner and covers approvals and assignments for a date range. A delegate cannot ' +
+      'delegate onward, which the platform enforces to keep the audit trail intact. Reassignment across assignment ' +
+      'groups is limited to admins and current group members.</td>' +
+      '<td>Cover for me, with dates and a scope. No chained delegation. Requests route to a <b>group</b>, so a ' +
+      'single person is never the only path.</td></tr>' +
+
+      '<tr><td><b>Jira Service Management</b><br>' + F.tags(['itsm|blue']) + '</td>' +
+      '<td>A request type carries its own field set, including fields hidden from the portal but visible to the team. ' +
+      'Queues are filtered views built with JQL. SLAs are time goals with start, pause and stop conditions, shown ' +
+      'on the item and as a queue column.</td>' +
+      '<td>Adaptive intake per type. A queue that is a view over a rule, not an inbox. And a pausable clock, ' +
+      'which is exactly what makes "ask for one thing" fair to measure.</td></tr>' +
+
+      '<tr><td><b>Coupa</b><br>' + F.tags(['procurement|blue']) + '</td>' +
+      '<td>Approval chains build from a user hierarchy plus approval limits. Requisitions move through Ordered and ' +
+      'Received as distinct states after approval. Coupa notes each extra approver adds roughly a day.</td>' +
+      '<td>Approved is not the end state. Ordering, blocked, shipped and delivered are separate. And a chain length ' +
+      'has a measurable cost, which is why two steps is the ceiling here.</td></tr>' +
+
+      '<tr><td><b>Okta Identity Governance</b><br>' + F.tags(['access|blue']) + '</td>' +
+      '<td>Conditions define who may request what, for how long, and the approval sequence per app. Separation of ' +
+      'duties rules can allow or block requests that create a conflict.</td>' +
+      '<td>Data tier and duration as routing inputs rather than form decoration. And a hard block on approving your ' +
+      'own request, computed at routing time.</td></tr>' +
+
+      '<tr><td><b>Salesforce</b><br>' + F.tags(['crm|blue']) + '</td>' +
+      '<td>Submitters can recall an in progress approval if the process allows it. Approvers can reassign a request. ' +
+      'A delegate may approve only when the step explicitly permits it.</td>' +
+      '<td>Withdraw stays available while a request is in flight. Forwarding is a first class action. A stand-in ' +
+      'inherits permission deliberately, never by accident.</td></tr>' +
+
+      '<tr><td><b>Zendesk</b><br>' + F.tags(['ticketing|blue']) + '</td>' +
+      '<td>Tickets are assigned to a group and an agent, and reassignment across groups is routine. Guidance is to ' +
+      'move a group\'s tickets before removing an agent.</td>' +
+      '<td>Group first assignment, and blocking the removal of the last active member of a group until a successor ' +
+      'exists.</td></tr>' +
+
+      '</tbody></table>' +
+      '<p style="margin:12px 0 0;padding-top:11px;border-top:1px solid #DCE3EC;font-size:11.5px;line-height:1.6;color:#5A6577">' +
+      '<b>The pattern across all six.</b> None of them treats approval as a single yes or no by one named person. ' +
+      'Every one routes to a group, carries a per type field set, gives the reviewer a way to hand it on, and models ' +
+      'what happens after the yes. TaskFlow\'s three symptoms are what you get when a product has none of those four.</p>')
   });
 
   add({
-    id: 'assumptions', x: 1540, y: 1600, w: 520, chip: 'Assumptions',
-    cap: 'Logged, not hidden',
-    html: F.frame('Working assumptions', 'revisit if new info appears',
-      F.list([
-        { k: '01', v: 'Approval is single- or multi-step depending on type and value.' },
-        { k: '02', v: '“Reversed” = approved, then overturned when something surfaces later — budget conflict, policy breach, coverage clash.' },
-        { k: '03', v: 'Requesters see a status today, but not a named reviewer or an ETA.' },
-        { k: '04', v: 'Org profile: 200–2,000 people, multiple departments, hybrid — the brief mixes digital and physical-office requests.' },
-        { k: '05', v: 'TaskFlow already exists. This is a redesign, not a blank slate — the brief describes a problem “the team has noticed”.' },
-        { k: '06', v: 'Approvers are generalists doing this between other work, not full-time reviewers. Context-switching cost is real.' }
-      ]))
+    id: 'reframe', x: 1240, y: 2400, w: 320,
+    html: F.note('green', 'The reframe this produced',
+      'Turnaround <b>should</b> vary by request type. Variation is only a defect when it is accidental: when a ' +
+      '£10 desk lamp waits as long as a £2,000 laptop because both took the same one size path. ' +
+      'The goal is not faster. It is predictable, and explainable.')
   });
 
-  /* ── links ──────────────────────────────────────────────── */
-  var links = [
-    { from: 'brief', to: 'st2', tone: 'soft', dash: true, arrow: false },
-    { from: 'st2', to: 'im0', label: 'implies', tone: 'soft' },
-    { from: 'st3', to: 'im1', label: 'implies', tone: 'soft' },
-    { from: 'st4', to: 'im2', label: 'implies', tone: 'soft' },
+  add({
+    id: 'reframe2', x: 1240, y: 2700, w: 320,
+    html: F.note('rose', 'What the category does not solve',
+      'Every product above can forward a request. Almost none of them tell the original requester what moved and ' +
+      'why, or protect them from the clock restarting. That gap is where this design tries to be better rather ' +
+      'than equal.')
+  });
 
-    { from: 'k0', to: 'k1', label: 'either', fromSide: 'r', toSide: 'l' },
-    { from: 'k0', to: 'k2', label: 'or', fromSide: 'r', toSide: 'l' },
-    { from: 'k1', to: 'k3', fromSide: 'r', toSide: 'l' },
-    { from: 'k2', to: 'k4', fromSide: 'r', toSide: 'l', tone: 'accent' },
-    { from: 'k3', to: 'k5', fromSide: 'r', toSide: 'l' },
-    { from: 'k4', to: 'k5', fromSide: 'r', toSide: 'l', tone: 'accent' },
-
-    { from: 'who', to: 'rt0', fromSide: 'r', toSide: 'l', tone: 'soft' },
-    { from: 'who', to: 'rt1', fromSide: 'r', toSide: 'l', tone: 'soft' },
-    { from: 'who', to: 'rt2', fromSide: 'r', toSide: 'l', tone: 'soft' },
-    { from: 'who', to: 'rt3', fromSide: 'r', toSide: 'l', tone: 'soft' },
-    { from: 'rt0', to: 'ar0', fromSide: 'r', toSide: 'l' },
-    { from: 'rt0', to: 'ar2', fromSide: 'r', toSide: 'l', dash: true, label: 'under limit' },
-    { from: 'rt1', to: 'ar1', fromSide: 'r', toSide: 'l' },
-    { from: 'rt2', to: 'ar2', fromSide: 'r', toSide: 'l' },
-    { from: 'rt3', to: 'ar3', fromSide: 'r', toSide: 'l' },
-    { from: 'rt3', to: 'ar0', fromSide: 'r', toSide: 'l', dash: true, label: 'over limit' },
-    { from: 'ar1', to: 'sup', fromSide: 'r', toSide: 'l', tone: 'soft', dash: true }
-  ];
+  add({
+    id: 'assumptions', x: 1620, y: 2400, w: 560, chip: 'Assumptions',
+    cap: 'Logged, not hidden',
+    html: F.frame('Working assumptions, and what would break them', 'revisit when real data appears',
+      '<table class="ptbl"><thead><tr><th style="width:52%">Assumption</th><th>How I would know it is wrong</th></tr></thead><tbody>' +
+      '<tr><td><b>01</b> Approval is single or multi step depending on type and value.</td><td>Log analysis shows a flat one step chain everywhere.</td></tr>' +
+      '<tr><td><b>02</b> Reversed means overturned later when something surfaces.</td><td>Interviews describe a formal appeal instead, which would make dispute the primary flow, not a safety net.</td></tr>' +
+      '<tr><td><b>03</b> Requesters see a status but not a named reviewer or a date.</td><td>A screenshot showing a name. Then this is a trust problem, not an information one.</td></tr>' +
+      '<tr><td><b>04</b> Roughly 200 to 2,000 people, several departments, hybrid.</td><td>Under 50 people makes routing rules heavier than the problem.</td></tr>' +
+      '<tr><td><b>05</b> TaskFlow exists already. This is a redesign.</td><td>The brief says the team "noticed" a problem, which needs a running system.</td></tr>' +
+      '<tr><td><b>06</b> Approvers do this between other work, not as the job.</td><td>A dedicated approvals team would change the queue design completely.</td></tr>' +
+      '<tr><td><b>07</b> Requesters will answer more questions for a predictable answer.</td><td>Usability testing. This is the one I would test first, because everything rests on it.</td></tr>' +
+      '</tbody></table>')
+  });
 
   w.TFBoard.register('discover', { pad: 110, nodes: nodes, links: links });
 })(window);

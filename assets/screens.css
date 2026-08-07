@@ -7,7 +7,7 @@
    Used at 1:1 in /prototype and placed on the Deliver board.
    ============================================================ */
 
-.scr{
+.scr,.ulogin{
   --u-bg:#F5F6F8; --u-card:#FFFFFF; --u-line:#E3E6EB; --u-line-2:#D2D7E0;
   --u-ink:#12151C; --u-ink-2:#3C4350; --u-mute:#69707D; --u-mute-2:#98A0AD;
   --u-brand:#2E5AAC; --u-brand-ink:#1F4488; --u-brand-soft:#E9F0FC;
@@ -16,7 +16,8 @@
   --u-bad:#B23B23; --u-bad-soft:#FBE7E2;
   --u-violet:#5B4FC4; --u-violet-soft:#EDEBFB;
   --u-rail-w:208px;
-
+}
+.scr{
   width:1120px;height:740px;display:flex;flex-direction:column;overflow:hidden;
   background:var(--u-bg);color:var(--u-ink);
   font-family:'Inter',system-ui,sans-serif;font-size:12.5px;line-height:1.45;
@@ -398,8 +399,8 @@ textarea.uin{resize:vertical;min-height:60px}
 .urole.on{border-color:var(--u-brand);background:var(--u-brand-soft)}
 .urole__top{display:flex;align-items:center;gap:10px}
 .urole__ic{width:34px;height:34px;border-radius:8px;background:var(--u-brand-soft);color:var(--u-brand-ink);display:grid;place-items:center}
-.urole__t{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
-.urole__s{font-size:11px;color:var(--u-mute);margin-top:1px}
+.urole__t{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.urole__s{display:block;font-size:11px;color:var(--u-mute);margin-top:2px;line-height:1.3}
 .urole__d{font-size:11.5px;color:var(--u-mute);line-height:1.5}
 .urole__who{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--u-line)}
 .udomains{display:flex;gap:6px;margin-top:2px;flex-wrap:wrap}

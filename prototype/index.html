@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TaskFlow prototype — submit, route, review, decide</title>
-<meta name="description" content="A four-screen click-through of the proposed TaskFlow request and approval flow.">
+<title>TaskFlow prototype · four roles, one shared request</title>
+<meta name="description" content="An end to end click through of the proposed TaskFlow request and approval system. Sign in as a requester, a manager, a domain owner or an administrator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/screens.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0E13'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%234A55D4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0E13'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%232E5AAC'/%3E%3C/svg%3E">
 <style>
   *{box-sizing:border-box}
   body{
@@ -18,65 +18,83 @@
     display:flex;flex-direction:column;min-height:100vh
   }
   .pbar{
-    display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid #232B38;
+    display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:1px solid #232B38;
     background:#0F131A;flex-wrap:wrap;position:sticky;top:0;z-index:5
   }
-  .pbar__b{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
-    text-transform:uppercase;color:#6B7488;text-decoration:none}
+  .pbar__b{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.13em;
+    text-transform:uppercase;color:#6B7488;text-decoration:none;white-space:nowrap
+  }
   .pbar__b:hover{color:#E9ECF2}
-  .psteps{display:flex;gap:6px;flex-wrap:wrap}
+  .pscen{display:flex;gap:5px;flex-wrap:wrap;flex:1;min-width:0}
   .pstep{
-    border:1px solid #2E3747;background:transparent;border-radius:99px;padding:6px 13px;
-    font:inherit;font-size:12.5px;font-weight:500;color:#A3ACBE;cursor:pointer;display:flex;gap:8px;align-items:center
+    border:1px solid #2E3747;background:transparent;border-radius:8px;padding:5px 10px;
+    font:inherit;font-size:12px;color:#A3ACBE;cursor:pointer;display:flex;gap:8px;align-items:center;
+    text-align:left;line-height:1.2
   }
   .pstep:hover{border-color:#6B7488;color:#E9ECF2}
   .pstep.on{background:#E9ECF2;border-color:#E9ECF2;color:#0B0E13}
-  .pstep i{font-family:'IBM Plex Mono',monospace;font-style:normal;font-size:10.5px;opacity:.65}
+  .pstep i{font-family:'IBM Plex Mono',monospace;font-style:normal;font-size:10px;opacity:.6}
+  .pstep small{display:block;font-size:10px;opacity:.62;font-weight:400}
+  .pstep span{font-weight:500}
   .prole{
-    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;
-    text-transform:uppercase;color:#6B7488;display:flex;align-items:center;gap:8px
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.11em;
+    text-transform:uppercase;color:#6B7488;display:flex;align-items:center;gap:8px;white-space:nowrap
   }
   .prole b{color:#E9ECF2;font-weight:500}
-  .prole i{width:7px;height:7px;border-radius:50%;background:#E8A33D;display:block}
-  .prole.is-app i{background:#39C08D}
-  .preset{border:1px solid #2E3747;background:none;color:#A3ACBE;border-radius:7px;padding:6px 11px;
-    font:inherit;font-size:12px;cursor:pointer}
+  .prole i{width:7px;height:7px;border-radius:50%;background:#6B7488;display:block}
+  .prole.is-requester i{background:#E8A33D}
+  .prole.is-manager i{background:#7B87F5}
+  .prole.is-specialist i{background:#39C08D}
+  .prole.is-admin i{background:#C08AE8}
+  .preset{
+    border:1px solid #2E3747;background:none;color:#A3ACBE;border-radius:7px;padding:5px 11px;
+    font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap
+  }
   .preset:hover{color:#E9ECF2;border-color:#6B7488}
 
   .pstage{
-    flex:1;display:flex;justify-content:center;align-items:flex-start;padding:28px 20px;overflow:auto;
-    background:
-      radial-gradient(900px 500px at 50% 0%, rgba(74,85,212,.10), transparent 65%),
-      #0B0E13
+    flex:1;display:flex;justify-content:center;align-items:flex-start;padding:24px 20px;overflow:auto;
+    background:radial-gradient(900px 460px at 50% 0%, rgba(46,90,172,.13), transparent 66%), #0B0E13
   }
   .pstage__in{transform-origin:0 0;flex:none}
 
   .phint{
-    border-top:1px solid #232B38;background:#0F131A;padding:13px 22px;
+    border-top:1px solid #232B38;background:#0F131A;padding:12px 20px;
     display:flex;gap:14px;align-items:flex-start
   }
   .phint b{
-    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
-    color:#E8A33D;padding-top:2px;white-space:nowrap
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+    color:#E8A33D;padding-top:3px;white-space:nowrap
   }
-  .phint p{margin:0;font-size:13px;line-height:1.5;color:#A3ACBE;max-width:92ch}
+  .phint p{margin:0;font-size:12.5px;line-height:1.5;color:#A3ACBE;max-width:110ch}
   .phint p em{color:#E9ECF2;font-style:normal;font-weight:500}
-  @media(prefers-reduced-motion:reduce){.pstage__in{transition:none}}
+
+  .ptoast{
+    position:fixed;left:50%;bottom:88px;transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    background:#E9ECF2;color:#0B0E13;font-size:12.5px;font-weight:500;padding:10px 16px;border-radius:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);transition:.24s;max-width:min(560px,86vw);z-index:20
+  }
+  .ptoast.on{opacity:1;transform:translate(-50%,0)}
+  @media(prefers-reduced-motion:reduce){.ptoast{transition:none}}
 </style>
 </head>
 <body>
 
 <header class="pbar">
   <a class="pbar__b" href="../">← Case study</a>
-  <div class="psteps" id="psteps"></div>
-  <div class="prole" id="prole"><i></i><b>Maya</b> · requester</div>
-  <button class="preset" id="preset">Start over</button>
+  <div class="pscen" id="pscen"></div>
+  <div class="prole" id="prole"><i></i>Not signed in</div>
+  <button class="preset" id="preset">Reset data</button>
 </header>
 
 <main class="pstage"><div class="pstage__in" id="stage"></div></main>
 
+<div class="ptoast" id="ptoast" role="status" aria-live="polite"></div>
+
 <footer class="phint"><b>What to notice</b><p id="phint"></p></footer>
 
+<script src="../assets/data.js"></script>
 <script src="../assets/screens.js"></script>
 <script src="proto.js"></script>
 </body>
