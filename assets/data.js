@@ -305,12 +305,55 @@
       ],
       fulfil: { steps: ['Approved', 'Ordered', 'Shipped', 'Delivered'], at: 2 },
       clock: 'instant', target: 'instant', ctx: 'ok'
+    }),
+
+    req({
+      id: 'REQ-4501', type: 'access', requester: 'u_tom', title: 'Miro Enterprise seat',
+      submitted: 'Today 8:15', amount: 480, state: 'in_review', tier: 2,
+      chain: [
+        { group: 'it', assignee: 'u_sarita', state: 'open', due: 'Today 4:00 PM' },
+        { group: 'finance', assignee: 'u_marta', state: 'waiting' }
+      ],
+      answers: {
+        tool: 'Miro Enterprise', datatier: 'Internal only', seat: '£480 / year',
+        until: 'Ongoing', whohas: 'Iris already has a seat on the design team plan'
+      },
+      context: [
+        { k: 'Seat pool', v: '2 seats free of 20', d: 'Enterprise plan has room. No purchase needed yet.', tone: 'ok', tag: 'available' },
+        { k: 'Data tier', v: 'Internal only', d: 'No customer or financial data touched. Security review not required.', tone: 'ok', tag: 'cleared' },
+        { k: 'Recurring spend', v: '£480 per year, ongoing', d: 'Over the £300 standing price, so Finance confirms the budget after you decide.', tone: 'flag', tag: 'finance next' }
+      ],
+      timeline: [
+        { s: 'done', t: 'Tom submitted it', d: 'Today 8:15, all required questions answered' },
+        { s: 'done', t: 'TaskFlow attached the seat pool and data tier', d: 'Context pack assembled at submit' },
+        { s: 'done', t: 'Routed to IT and security, then Finance', d: 'Rule r6: seat cost over £300 needs a budget owner too' },
+        { s: 'now', t: 'Opened by Sarita', d: 'Today 9:02, with the context pack' }
+      ],
+      clock: '1h 40m', target: '1d', ctx: 'ok'
+    }),
+
+    req({
+      id: 'REQ-4433', type: 'timeoff', requester: 'u_jo', title: 'Unpaid leave, family matter',
+      submitted: 'Mon 7:40', state: 'escalated', tier: 1,
+      chain: [{ group: 'manager', assignee: 'u_anish', state: 'open', escalated: true, due: 'past target' }],
+      answers: { dates: '9 to 11 September', kind: 'Unpaid', cover: 'Nobody, my work can wait', handover: '' },
+      context: [
+        { k: 'Team calendar', v: 'No clash', d: 'Nobody else in Operations is out that week.', tone: 'ok' },
+        { k: 'Balance', v: 'Unpaid, no allowance used', d: 'Does not draw down her annual leave balance.', tone: 'ok' }
+      ],
+      timeline: [
+        { s: 'done', t: 'Jo submitted it', d: 'Mon 7:40' },
+        { s: 'bad', t: 'Passed its target', d: 'Tue 7:40, no action from Anish' },
+        { s: 'bad', t: 'Escalated to the Engineering lead', d: 'Shared queue. Anish keeps it, the lead can also act.' }
+      ],
+      clock: '1d 14h', target: '1d', ctx: 'ok', late: true
     })
   ];
 
   /* ── admin: what the exceptions monitor watches ─────────── */
   var EXCEPTIONS = [
     { kind: 'Stalled', sev: 'bad', req: 'REQ-4455', what: 'Past target by 18h in the Finance queue', act: 'Escalated to Finance lead automatically' },
+    { kind: 'Stalled', sev: 'bad', req: 'REQ-4433', what: 'Past target by 14h in the manager queue', act: 'Escalated to the Engineering lead automatically' },
     { kind: 'Wrong queue', sev: 'warn', req: 'REQ-4482', what: 'Facilities flagged it as IT asset stock', act: 'Awaiting forward. Rule r2 may need a monitor carve-out.' },
     { kind: 'Fulfilment blocked', sev: 'warn', req: 'REQ-4490', what: 'Vendor price moved 47% after approval', act: 'Re-approval task raised with Priya' },
     { kind: 'Under dispute', sev: 'warn', req: 'REQ-4444', what: 'Requester contested a Finance rejection', act: 'With the approver\'s manager, decision frozen' },
@@ -331,6 +374,28 @@
     { t: 'Two approvers', v: '1d 6h median', n: 71, pct: 82 },
     { t: 'Forwarded once', v: '2d 1h median', n: 12, pct: 100 }
   ];
+
+  /* priority and due date live on the row, like any real queue */
+  var META = {
+    'REQ-4471': ['Critical', '18 Sep, 2025', false],
+    'REQ-4438': ['Medium', '12 Sep, 2025', false],
+    'REQ-4402': ['Low', null, false],
+    'REQ-4482': ['High', '17 Sep, 2025', true],
+    'REQ-4468': ['High', '19 Sep, 2025', false],
+    'REQ-4455': ['Critical', '15 Sep, 2025', true],
+    'REQ-4460': ['Medium', '20 Sep, 2025', false],
+    'REQ-4444': ['High', '10 Sep, 2025', true],
+    'REQ-4490': ['Medium', '22 Sep, 2025', false],
+    'REQ-4479': ['Low', null, false],
+    'REQ-4501': ['Medium', '19 Sep, 2025', false],
+    'REQ-4433': ['High', '9 Sep, 2025', true]
+  };
+  REQUESTS.forEach(function (r) {
+    var m = META[r.id] || ['Medium', null, false];
+    r.priority = r.priority || m[0];
+    r.due = r.due === undefined ? m[1] : r.due;
+    r.overdue = m[2];
+  });
 
   w.TF_DATA = {
     users: U, groups: GROUPS, types: TYPES, rules: RULES,

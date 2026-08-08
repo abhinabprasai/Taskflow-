@@ -3,6 +3,85 @@
   'use strict';
   var REDUCED = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ── impact vs effort matrix ────────────────────────────
+     Twelve candidate solutions came out of divergence. This
+     is how they were triaged, cuts included, and the same
+     twelve are listed again as a table underneath so nothing
+     here depends on reading dots on a chart. */
+  function matrix() {
+    var host = d.getElementById('ieTrack');
+    if (!host) return;
+
+    var W = 940, H = 520, L = 92, T = 34, R = 34, B = 62;
+    var pw = W - L - R, ph = H - T - B;
+    function px(v) { return L + v * pw; }
+    function py(v) { return T + (1 - v) * ph; }
+
+    var TONE = { ship: '#39C08D', plan: '#E8A33D', cut: '#E4573D' };
+    var PTS = [
+      // high impact, low effort
+      ['Name the owner and the date', .12, .90, 'ship', 'e'],
+      ['Required reason on a reject', .26, .80, 'ship', 'e'],
+      ['Publish the routing rules', .09, .68, 'ship', 'e'],
+      // high impact, high effort
+      ['Adaptive intake per type', .60, .92, 'plan', 'e'],
+      ['Routing rules as editable data', .80, .82, 'plan', 'w'],
+      ['Forward to the right owner', .58, .72, 'plan', 'e'],
+      ['Track it after the approval', .86, .62, 'plan', 'w'],
+      // low impact, low effort
+      ['Duplicate check at intake', .13, .37, 'ship', 'e'],
+      ['Row level action menu', .27, .24, 'ship', 'e'],
+      // low impact, high effort
+      ['Chat thread on requests', .60, .31, 'cut', 'e'],
+      ['A third approval step', .80, .20, 'cut', 'w'],
+      ['Auto classify with ML', .64, .10, 'cut', 'e']
+    ];
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" ' +
+      'aria-label="Impact versus effort matrix. Twelve candidate solutions triaged into ship first, plan properly, and cut.">';
+
+    // quadrant washes
+    s += '<rect x="' + L + '" y="' + T + '" width="' + pw / 2 + '" height="' + ph / 2 + '" fill="rgba(57,192,141,.07)"/>';
+    s += '<rect x="' + (L + pw / 2) + '" y="' + T + '" width="' + pw / 2 + '" height="' + ph / 2 + '" fill="rgba(232,163,61,.07)"/>';
+    s += '<rect x="' + L + '" y="' + (T + ph / 2) + '" width="' + pw / 2 + '" height="' + ph / 2 + '" fill="rgba(163,172,190,.06)"/>';
+    s += '<rect x="' + (L + pw / 2) + '" y="' + (T + ph / 2) + '" width="' + pw / 2 + '" height="' + ph / 2 + '" fill="rgba(228,87,61,.07)"/>';
+
+    // frame and mid lines
+    s += '<rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="#232B38"/>';
+    s += '<line x1="' + (L + pw / 2) + '" y1="' + T + '" x2="' + (L + pw / 2) + '" y2="' + (T + ph) + '" stroke="#232B38" stroke-dasharray="3 5"/>';
+    s += '<line x1="' + L + '" y1="' + (T + ph / 2) + '" x2="' + (L + pw) + '" y2="' + (T + ph / 2) + '" stroke="#232B38" stroke-dasharray="3 5"/>';
+
+    // quadrant titles
+    function qt(x, y, t, c) {
+      return '<text x="' + x + '" y="' + y + '" font-family="\'IBM Plex Mono\',monospace" font-size="10.5" ' +
+        'letter-spacing="1.5" fill="' + c + '">' + t + '</text>';
+    }
+    s += qt(L + 14, T + 22, 'SHIP FIRST', '#39C08D');
+    s += qt(L + pw - 14, T + 22, 'PLAN PROPERLY', '#E8A33D').replace('<text ', '<text text-anchor="end" ');
+    s += qt(L + 14, T + ph - 12, 'FILL GAPS LATER', '#6B7488');
+    s += qt(L + pw - 14, T + ph - 12, 'CUT', '#E4573D').replace('<text ', '<text text-anchor="end" ');
+
+    // axes
+    s += '<text x="' + (L + pw / 2) + '" y="' + (H - 22) + '" text-anchor="middle" font-family="\'Inter\',sans-serif" ' +
+      'font-size="12.5" fill="#A3ACBE">Effort to build</text>';
+    s += '<text x="' + L + '" y="' + (H - 22) + '" font-family="\'IBM Plex Mono\',monospace" font-size="10" fill="#6B7488">LOW</text>';
+    s += '<text x="' + (L + pw) + '" y="' + (H - 22) + '" text-anchor="end" font-family="\'IBM Plex Mono\',monospace" font-size="10" fill="#6B7488">HIGH</text>';
+    s += '<text transform="translate(26,' + (T + ph / 2) + ') rotate(-90)" text-anchor="middle" ' +
+      'font-family="\'Inter\',sans-serif" font-size="12.5" fill="#A3ACBE">Impact on the three problems</text>';
+
+    // points
+    PTS.forEach(function (p) {
+      var x = px(p[1]), y = py(p[2]), c = TONE[p[3]], east = p[4] === 'e';
+      s += '<circle cx="' + x + '" cy="' + y + '" r="5.5" fill="' + c + '"/>';
+      s += '<circle cx="' + x + '" cy="' + y + '" r="11" fill="none" stroke="' + c + '" stroke-opacity=".28"/>';
+      s += '<text x="' + (x + (east ? 18 : -18)) + '" y="' + (y + 4) + '" text-anchor="' + (east ? 'start' : 'end') + '" ' +
+        'font-family="\'Inter\',sans-serif" font-size="12" fill="#D6DBE5">' + p[0] + '</text>';
+    });
+
+    s += '</svg>';
+    host.innerHTML = s;
+  }
+
   /* ── double diamond ─────────────────────────────────────── */
   function diamond() {
     var host = d.getElementById('ddTrack');
@@ -107,6 +186,7 @@
   /* ── go ─────────────────────────────────────────────────── */
   function boot() {
     diamond();
+    matrix();
     thesis();
     rail();
     reveal();
@@ -114,7 +194,7 @@
       var bs = w.TFBoard.init();
       if (d.fonts && d.fonts.ready) {
         d.fonts.ready.then(function () {
-          bs.forEach(function (b) { b.measure(); b.drawLinks(); b.home(true); });
+          bs.forEach(function (b) { b.measure(); b.drawLinks(); b.home(true); b.checkOverlaps(); });
         });
       }
     }

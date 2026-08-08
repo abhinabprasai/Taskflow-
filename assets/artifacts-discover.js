@@ -235,10 +235,51 @@
   });
 
   /* ── band 5 · secondary research ────────────────────────── */
+  /* ── benchmark evidence ─────────────────────────────────── */
   add({
-    id: 'secondary', x: 0, y: 2400, w: 1180, chip: 'Platform research',
-    cap: 'How the category already solves this',
-    html: F.frame('Nine products, and what each one already knows', 'secondary research, cited',
+    id: 'evidence', x: 0, y: 3820, w: 1180, chip: 'Benchmarks',
+    cap: 'Numbers I could put a name and a URL against',
+    html: F.frame('What the industry data says about this exact problem', 'secondary research · named sources',
+      '<table class="ptbl"><thead><tr><th style="width:15%">Number</th><th style="width:44%">Finding</th>' +
+      '<th>Source</th></tr></thead><tbody>' +
+
+      '<tr><td colspan="3" style="padding-top:8px"><span class="ptag ptag--rose">The cost of landing with the wrong person</span></td></tr>' +
+      '<tr><td><b>41%</b></td><td>of incidents are reassigned at least once. 28% once, 8% twice, 3% three times, 1% four times.</td>' +
+      '<td>HappySignals, Global IT Experience Benchmark 2024 <span style="color:#8B95A6">(1.86m responses, 130+ countries)</span></td></tr>' +
+      '<tr><td><b>2h02m → 9h08m</b></td><td>Lost employee time compounds with every reassignment: 2h02m at zero, 3h56m at one, 5h57m at two, 7h38m at three, 9h08m at four. Satisfaction falls from +85 to +56 in step.</td>' +
+      '<td>HappySignals, Global IT Experience Benchmark 2024</td></tr>' +
+      '<tr><td><b>32%</b></td><td>of operations professionals say internal requests routinely go to the wrong person or team.</td>' +
+      '<td>Zapier, Work Requests Report <span style="color:#8B95A6">(~800 PM and ops professionals)</span></td></tr>' +
+
+      '<tr><td colspan="3" style="padding-top:12px"><span class="ptag ptag--amber">The cost of missing context</span></td></tr>' +
+      '<tr><td><b>93%</b></td><td>receive requests with missing information. 48% say requests lack a clear description of what is even being asked.</td>' +
+      '<td>Zapier, Work Requests Report</td></tr>' +
+      '<tr><td><b>44%</b></td><td>say chasing updates and approvals is a constant part of the job. 63% report delayed or lost revenue because of it.</td>' +
+      '<td>Zapier, Work Requests Report</td></tr>' +
+      '<tr><td><b>3h18m</b></td><td>of productive time lost per resolved IT incident, up from 3h03m in 2021. Service requests cost about 2h47m each.</td>' +
+      '<td>HappySignals, Global IT Benchmark 2026 <span style="color:#8B95A6">(1.77m responses)</span></td></tr>' +
+
+      '<tr><td colspan="3" style="padding-top:12px"><span class="ptag ptag--violet">Turnaround genuinely varies by type</span></td></tr>' +
+      '<tr><td><b>2.0 vs 1.0 days</b></td><td>Median time to issue a purchase order after a requisition: 2.0 days for goods, 1.0 day for services. A 2x spread driven purely by what is being asked for.</td>' +
+      '<td>APQC Open Standards Benchmarking, measures 109625 and 109626</td></tr>' +
+      '<tr><td><b>$14 → $54+</b></td><td>Cost to process a single purchase order, best to worst. Across 100,000 POs a year that gap is over $4m.</td>' +
+      '<td>APQC, procurement benchmark study</td></tr>' +
+      '<tr><td><b>3.1 vs 17.4 days</b></td><td>Invoice processing time, best in class against everyone else. Average $9.40 per invoice, $2.78 best in class.</td>' +
+      '<td>Ardent Partners / industry AP benchmark</td></tr>' +
+      '</tbody></table>' +
+      '<p style="margin:12px 0 0;padding-top:11px;border-top:1px solid #DCE3EC;font-size:11.5px;line-height:1.6;color:#5A6577">' +
+      '<b>Why this changed the design.</b> I invented the “dead ends” principle from reading product docs, then ' +
+      'found HappySignals had already measured it across 1.86 million responses. Reassignment is not an edge ' +
+      'case, it happens to 41% of tickets, and each hop costs about two hours. That is the single strongest ' +
+      'argument in this whole case study for making forwarding a designed action instead of a workaround. ' +
+      'The APQC 2x spread is the other one: it says turnaround <i>should</i> vary by type, which is the reframe ' +
+      'the brief needed.</p>')
+  });
+
+  add({
+    id: 'secondary', x: 0, y: 2700, w: 1180, chip: 'Competitive teardown',
+    cap: 'Ten products, read against the same four questions',
+    html: F.frame('Competitive teardown: what each product does about the four things TaskFlow is bad at', 'ServiceNow · Jira SM · Freshservice · Zendesk · Kissflow · Coupa · SAP Ariba · Ramp · Okta IG · Salesforce',
       '<table class="ptbl"><thead><tr><th style="width:15%">Product</th><th style="width:38%">What it does</th>' +
       '<th>What I took from it</th></tr></thead><tbody>' +
 
@@ -276,19 +317,49 @@
 
       '<tr><td><b>Zendesk</b><br>' + F.tags(['ticketing|blue']) + '</td>' +
       '<td>Tickets are assigned to a group and an agent, and reassignment across groups is routine. Guidance is to ' +
-      'move a group\'s tickets before removing an agent.</td>' +
+      'move a group\'s tickets before removing an agent. Models agent availability, but has no approver delegation.</td>' +
       '<td>Group first assignment, and blocking the removal of the last active member of a group until a successor ' +
       'exists.</td></tr>' +
 
+      '<tr><td><b>Kissflow</b><br>' + F.tags(['workflow|blue']) + '</td>' +
+      '<td>The only one that treats misroute semantically: <b>Reassign</b>, <b>Reject</b> and <b>Send back</b> are ' +
+      'three separate escapes, plus an admin backstop for orphaned items.</td>' +
+      '<td>Forward, reject and ask are genuinely different verbs and should not share a button. This is where ' +
+      '“Not my queue” came from.</td></tr>' +
+
+      '<tr><td><b>Freshservice</b><br>' + F.tags(['itsm|blue']) + '</td>' +
+      '<td>Delegation is split between approver delegation and agent time off, which are configured separately. ' +
+      'Moving a ticket between workspaces permanently deletes workspace-local field values.</td>' +
+      '<td>Do not make reclassification destructive. And do not split “I am away” into two settings, because ' +
+      'people will set one and not the other.</td></tr>' +
+
+      '<tr><td><b>SAP Ariba</b><br>' + F.tags(['procurement|blue']) + '</td>' +
+      '<td>Guided buying lets the requester preview the entire approval graph before submitting. Reassignment ' +
+      'covers requester, preparer and approver roles, including for inactive users.</td>' +
+      '<td>Show the route <i>before</i> submit, not after. That single idea became the panel on the create screen.</td></tr>' +
+
+      '<tr><td><b>Ramp</b><br>' + F.tags(['spend|blue']) + '</td>' +
+      '<td>1,000-character step instructions and checklists push context to the approver. But a delegate is added ' +
+      '<i>alongside</i> the original rather than replacing them, and already-assigned items cannot be clawed back.</td>' +
+      '<td>Cover has to move work already in flight, not just new arrivals. That is a rule in the design now.</td></tr>' +
+
       '</tbody></table>' +
       '<p style="margin:12px 0 0;padding-top:11px;border-top:1px solid #DCE3EC;font-size:11.5px;line-height:1.6;color:#5A6577">' +
-      '<b>The pattern across all six.</b> None of them treats approval as a single yes or no by one named person. ' +
-      'Every one routes to a group, carries a per type field set, gives the reviewer a way to hand it on, and models ' +
-      'what happens after the yes. TaskFlow\'s three symptoms are what you get when a product has none of those four.</p>')
+      '<b>The pattern across all ten.</b> Routing is solved everywhere. Misroute is solved almost nowhere: only ' +
+      'Kissflow treats it as its own verb, while ServiceNow and Zendesk reduce it to editing an assignee field, ' +
+      'and Jira and Freshservice make it a heavyweight Move that destroys data. Context is designed by an admin ' +
+      'months before the decision it has to support, and frozen at submit, so no product lets an approver ask for ' +
+      'the one missing thing without rejecting. And what happens after approval only exists where the product owns ' +
+      'fulfilment: ServiceNow and Freshservice model it, Jira and Salesforce end at the decision, which is exactly ' +
+      'where unexplained turnaround accumulates.<br><br>' +
+      '<b>The seam nobody owns:</b> an approver without context has no route forward except reject, a misrouted ' +
+      'request cannot be redirected without losing data or losing the signal that intake was wrong, and a requester ' +
+      'is almost never told whether the person holding their request is even at work. That is the gap this design ' +
+      'aims at.</p>')
   });
 
   add({
-    id: 'reframe', x: 1240, y: 2400, w: 320,
+    id: 'reframe', x: 1240, y: 2700, w: 320,
     html: F.note('green', 'The reframe this produced',
       'Turnaround <b>should</b> vary by request type. Variation is only a defect when it is accidental: when a ' +
       '£10 desk lamp waits as long as a £2,000 laptop because both took the same one size path. ' +
@@ -296,7 +367,7 @@
   });
 
   add({
-    id: 'reframe2', x: 1240, y: 2700, w: 320,
+    id: 'reframe2', x: 1240, y: 3010, w: 320,
     html: F.note('rose', 'What the category does not solve',
       'Every product above can forward a request. Almost none of them tell the original requester what moved and ' +
       'why, or protect them from the clock restarting. That gap is where this design tries to be better rather ' +
@@ -304,7 +375,7 @@
   });
 
   add({
-    id: 'assumptions', x: 1620, y: 2400, w: 560, chip: 'Assumptions',
+    id: 'assumptions', x: 1620, y: 2700, w: 560, chip: 'Assumptions',
     cap: 'Logged, not hidden',
     html: F.frame('Working assumptions, and what would break them', 'revisit when real data appears',
       '<table class="ptbl"><thead><tr><th style="width:52%">Assumption</th><th>How I would know it is wrong</th></tr></thead><tbody>' +

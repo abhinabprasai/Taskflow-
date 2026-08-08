@@ -92,41 +92,60 @@
   };
 
   /* ---- connectors ------------------------------------------ */
+  /* ---- connectors: orthogonal, rounded corners, branch colour ---
+     Modelled on a hand-drawn Figma swimlane: thick blue runs, red
+     for the "no" branch, green for "yes", grey for context links. */
+  var TONE = {
+    flow: '#2E9BF0',
+    no: '#F4511E',
+    yes: '#34C759',
+    warn: '#F0982E',
+    soft: '#9AA9BC',
+    accent: '#F4511E'   // legacy alias
+  };
+
   Board.prototype.drawLinks = function () {
     var links = this.spec.links || [], self = this;
     var ns = 'http://www.w3.org/2000/svg';
-    this.svg.innerHTML =
-      '<defs>' +
-      '<marker id="arw-' + this.name + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
-      '<path d="M0,0 L10,5 L0,10 z" fill="#93A0B2"/></marker>' +
-      '<marker id="arwa-' + this.name + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
-      '<path d="M0,0 L10,5 L0,10 z" fill="#D9963A"/></marker>' +
-      '</defs>';
+
+    var defs = '<defs>';
+    Object.keys(TONE).forEach(function (k) {
+      defs += '<marker id="mk-' + self.name + '-' + k + '" viewBox="0 0 10 10" refX="8.5" refY="5" ' +
+        'markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse">' +
+        '<path d="M0.5,0.8 L9.2,5 L0.5,9.2 z" fill="' + TONE[k] + '"/></marker>';
+    });
+    this.svg.innerHTML = defs + '</defs>';
 
     links.forEach(function (l) {
       var A = self.nodes[l.from], B = self.nodes[l.to];
       if (!A || !B) return;
+      var tone = l.tone && TONE[l.tone] ? l.tone : 'flow';
+      var col = TONE[tone];
       var p = anchors(A.rect, B.rect, l.fromSide, l.toSide);
+      var pts = orthPoints(p.a, p.b, l.stub || 34);
+
       var path = d.createElementNS(ns, 'path');
-      path.setAttribute('d', curve(p));
+      path.setAttribute('d', roundedPath(pts, 20));
       path.setAttribute('fill', 'none');
-      path.setAttribute('stroke', l.tone === 'accent' ? '#D9963A' : l.tone === 'soft' ? '#B9C4D2' : '#93A0B2');
-      path.setAttribute('stroke-width', l.tone === 'accent' ? 2 : 1.5);
-      if (l.dash) path.setAttribute('stroke-dasharray', '6 5');
-      if (l.arrow !== false) path.setAttribute('marker-end', 'url(#' + (l.tone === 'accent' ? 'arwa-' : 'arw-') + self.name + ')');
+      path.setAttribute('stroke', col);
+      path.setAttribute('stroke-width', tone === 'soft' ? 2 : 3);
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      if (l.dash) path.setAttribute('stroke-dasharray', '11 9');
+      if (l.arrow !== false) path.setAttribute('marker-end', 'url(#mk-' + self.name + '-' + tone + ')');
       self.svg.appendChild(path);
 
       if (l.label) {
-        var mid = midOf(p);
+        var m = labelAnchor(pts);
         var t = d.createElementNS(ns, 'text');
-        t.setAttribute('x', mid.x); t.setAttribute('y', mid.y + 4);
+        t.setAttribute('x', m.x); t.setAttribute('y', m.y + 4.5);
         t.setAttribute('text-anchor', 'middle');
-        t.setAttribute('font-family', "'IBM Plex Mono',monospace");
-        t.setAttribute('font-size', '10.5');
-        t.setAttribute('letter-spacing', '.06em');
-        t.setAttribute('fill', l.tone === 'accent' ? '#9A6414' : '#5A6577');
-        t.setAttribute('stroke', '#EDF1F6');
-        t.setAttribute('stroke-width', '6');
+        t.setAttribute('font-family', "'Inter',system-ui,sans-serif");
+        t.setAttribute('font-size', '13');
+        t.setAttribute('font-weight', '600');
+        t.setAttribute('fill', tone === 'soft' ? '#6B7788' : col);
+        t.setAttribute('stroke', '#EEF2F7');
+        t.setAttribute('stroke-width', '7');
         t.setAttribute('paint-order', 'stroke');
         t.setAttribute('stroke-linejoin', 'round');
         t.textContent = l.label;
@@ -152,23 +171,93 @@
     }
     return { a: side(a, fs), b: side(b, ts) };
   }
-  function curve(p) {
-    var a = p.a, b = p.b;
-    var dist = Math.hypot(b.x - a.x, b.y - a.y);
-    var k = clamp(dist * 0.42, 30, 150);
-    var c1x = a.x + a.nx * k, c1y = a.y + a.ny * k;
-    var c2x = b.x + b.nx * k, c2y = b.y + b.ny * k;
-    return 'M' + a.x + ',' + a.y + ' C' + c1x + ',' + c1y + ' ' + c2x + ',' + c2y + ' ' + b.x + ',' + b.y;
+
+  // leave each node perpendicular, then travel on the grid
+  function orthPoints(a, b, stub) {
+    var p1 = { x: a.x + a.nx * stub, y: a.y + a.ny * stub };
+    var p2 = { x: b.x + b.nx * stub, y: b.y + b.ny * stub };
+    var mid = [];
+    var aH = a.nx !== 0, bH = b.nx !== 0;
+
+    if (aH && bH) {
+      var mx = (p1.x + p2.x) / 2;
+      if (Math.abs(p1.y - p2.y) > 1) mid = [{ x: mx, y: p1.y }, { x: mx, y: p2.y }];
+    } else if (!aH && !bH) {
+      var my = (p1.y + p2.y) / 2;
+      if (Math.abs(p1.x - p2.x) > 1) mid = [{ x: p1.x, y: my }, { x: p2.x, y: my }];
+    } else if (aH && !bH) {
+      mid = [{ x: p2.x, y: p1.y }];
+    } else {
+      mid = [{ x: p1.x, y: p2.y }];
+    }
+
+    var pts = [{ x: a.x, y: a.y }, p1].concat(mid, [p2, { x: b.x, y: b.y }]);
+    // drop duplicate and collinear points so corners round cleanly
+    var out = [pts[0]];
+    for (var i = 1; i < pts.length; i++) {
+      var prev = out[out.length - 1];
+      if (Math.abs(pts[i].x - prev.x) < 0.5 && Math.abs(pts[i].y - prev.y) < 0.5) continue;
+      out.push(pts[i]);
+    }
+    var clean = [out[0]];
+    for (var j = 1; j < out.length - 1; j++) {
+      var A2 = clean[clean.length - 1], C = out[j + 1], B2 = out[j];
+      var collinear = (Math.abs(A2.x - B2.x) < 0.5 && Math.abs(B2.x - C.x) < 0.5) ||
+        (Math.abs(A2.y - B2.y) < 0.5 && Math.abs(B2.y - C.y) < 0.5);
+      if (!collinear) clean.push(B2);
+    }
+    clean.push(out[out.length - 1]);
+    return clean;
   }
-  function midOf(p) {
-    var a = p.a, b = p.b;
-    var dist = Math.hypot(b.x - a.x, b.y - a.y);
-    var k = clamp(dist * 0.42, 30, 150);
-    var c1x = a.x + a.nx * k, c1y = a.y + a.ny * k;
-    var c2x = b.x + b.nx * k, c2y = b.y + b.ny * k;
-    // cubic at t=.5
-    return { x: (a.x + 3 * c1x + 3 * c2x + b.x) / 8, y: (a.y + 3 * c1y + 3 * c2y + b.y) / 8 };
+
+  function roundedPath(pts, r) {
+    if (pts.length < 3) return 'M' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' L');
+    var dstr = 'M' + pts[0].x + ',' + pts[0].y;
+    for (var i = 1; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+      var d1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+      var d2 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      var rr = Math.min(r, d1 / 2, d2 / 2);
+      var a1 = { x: p1.x + (p0.x - p1.x) / d1 * rr, y: p1.y + (p0.y - p1.y) / d1 * rr };
+      var a2 = { x: p1.x + (p2.x - p1.x) / d2 * rr, y: p1.y + (p2.y - p1.y) / d2 * rr };
+      dstr += ' L' + a1.x + ',' + a1.y + ' Q' + p1.x + ',' + p1.y + ' ' + a2.x + ',' + a2.y;
+    }
+    var last = pts[pts.length - 1];
+    return dstr + ' L' + last.x + ',' + last.y;
   }
+
+  // put the label on the longest straight run, so it never sits on a corner
+  function labelAnchor(pts) {
+    var best = 0, bi = 0;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      if (len > best) { best = len; bi = i; }
+    }
+    return { x: (pts[bi].x + pts[bi + 1].x) / 2, y: (pts[bi].y + pts[bi + 1].y) / 2 };
+  }
+
+  /* ---- development aid: shout if two artifacts overlap ------- */
+  Board.prototype.checkOverlaps = function () {
+    var list = [], k;
+    for (k in this.nodes) {
+      var it = this.nodes[k];
+      if (it.spec.cls && it.spec.cls.indexOf('a--lane') > -1) continue;
+      if (it.spec.noclip) continue;
+      list.push({ id: k, r: it.rect });
+    }
+    var hits = [];
+    for (var i = 0; i < list.length; i++) {
+      for (var j = i + 1; j < list.length; j++) {
+        var A = list[i].r, B = list[j].r, pad = 4;
+        if (A.x < B.x + B.w - pad && A.x + A.w - pad > B.x &&
+          A.y < B.y + B.h - pad && A.y + A.h - pad > B.y) {
+          hits.push(list[i].id + ' ↔ ' + list[j].id);
+        }
+      }
+    }
+    if (hits.length) console.warn('[board:' + this.name + '] ' + hits.length + ' overlap(s):', hits);
+    return hits;
+  };
 
   /* ---- camera ---------------------------------------------- */
   Board.prototype.apply = function () {
@@ -385,6 +474,24 @@
       return '<div class="dnode' + (kind ? ' dnode--' + kind : '') + '">' +
         (sub ? '<span>' + sub + '</span>' : '') + '<b>' + title + '</b></div>';
     },
+
+    /* ── flow grammar, matching the reference swimlane ── */
+    fnode: function (title, sub, kind) {
+      return '<div class="fnode' + (kind ? ' fnode--' + kind : '') + '">' +
+        '<b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+    },
+    fdec: function (question) {
+      return '<div class="fnode fnode--dec"><i></i><span>' + question + '</span></div>';
+    },
+    fspec: function (heading, items) {
+      return '<div class="fspec"><b>' + heading + '</b><ul>' +
+        items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul></div>';
+    },
+    lane: function (letter, label, sub) {
+      return '<div class="laneband laneband--' + letter + (sub ? ' laneband--sub' : '') +
+        '"><span>' + label + '</span></div>';
+    },
+    chip: function (text) { return '<div class="fchip">' + text + '</div>'; },
     list: function (items) {
       return '<ul class="klist">' + items.map(function (i) {
         return '<li>' + (i.k ? '<i>' + i.k + '</i>' : '') + '<span>' + i.v + '</span></li>';
